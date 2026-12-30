@@ -27,23 +27,24 @@ pub fn block_hash(header: &dashcore::block::Header) -> BlockHash {
     BlockHash::from_byte_array(out)
 }
 
+/// Append the hashes of consecutive headers, as `getheaders` returns them.
+///
+/// Each header names its parent's hash, so only the last one is hashed. That
+/// matters: NeoScrypt takes about 0.3 ms, minutes for the whole chain.
+pub fn push_header_hashes(headers: &[dashcore::block::Header], hashes: &mut Vec<BlockHash>) {
+    hashes.extend(headers.iter().skip(1).map(|header| header.prev_blockhash));
+    hashes.extend(headers.last().map(block_hash));
+}
+
 /// GoByte P2P message start magic as the little-endian u32 expected by
 /// `dashcore::network::message::RawNetworkMessage`.
 pub fn message_magic(network: Network) -> u32 {
     match network {
         Network::Mainnet => u32::from_le_bytes([0x1a, 0xb2, 0xc3, 0xd4]),
-        Network::Testnet | Network::Devnet => u32::from_le_bytes([0xd1, 0x2b, 0xb3, 0x7a]),
+        Network::Testnet => u32::from_le_bytes([0xd1, 0x2b, 0xb3, 0x7a]),
+        // As in 0.16.2.x. Core's develop branch uses the testnet value.
+        Network::Devnet => u32::from_le_bytes([0x2e, 0xca, 0xff, 0xce]),
         Network::Regtest => u32::from_le_bytes([0xa1, 0xb3, 0xd5, 0x7b]),
-    }
-}
-
-/// Default GoByte P2P port for a network.
-pub fn default_p2p_port(network: Network) -> u16 {
-    match network {
-        Network::Mainnet => 12455,
-        Network::Testnet => 13455,
-        Network::Devnet => 13475,
-        Network::Regtest => 13565,
     }
 }
 
@@ -96,22 +97,42 @@ fn base58check_encode(payload: &[u8]) -> String {
     out
 }
 
-/// Encode a standard P2PKH/P2SH output script as a GoByte address.
-pub fn address_from_script(script: &Script, network: Network) -> Option<String> {
-    let bytes = script.as_bytes();
-    let (prefix, hash) = if script.is_p2pkh() && bytes.len() == 25 {
-        (pubkey_address_prefix(network), &bytes[3..23])
-    } else if script.is_p2sh() && bytes.len() == 23 {
-        (script_address_prefix(network), &bytes[2..22])
-    } else {
-        return None;
-    };
-
-    let _ = hash160::Hash::from_slice(hash).ok()?;
+fn encode_address(prefix: u8, hash: &[u8]) -> String {
     let mut payload = Vec::with_capacity(21);
     payload.push(prefix);
     payload.extend_from_slice(hash);
-    Some(base58check_encode(&payload))
+    base58check_encode(&payload)
+}
+
+/// Encode a public key hash as a GoByte address.
+pub fn address_from_pubkey_hash(hash: &[u8; 20], network: Network) -> String {
+    encode_address(pubkey_address_prefix(network), hash)
+}
+
+/// The public key of a P2PK script (`<33 or 65 byte key> OP_CHECKSIG`).
+pub fn p2pk_public_key(script: &Script) -> Option<&[u8]> {
+    const OP_CHECKSIG: u8 = 0xac;
+    match script.as_bytes() {
+        [33, key @ .., OP_CHECKSIG] if key.len() == 33 && matches!(key[0], 2 | 3) => Some(key),
+        [65, key @ .., OP_CHECKSIG] if key.len() == 65 && key[0] == 4 => Some(key),
+        _ => None,
+    }
+}
+
+/// Encode a P2PKH, P2SH or P2PK output script as a GoByte address.
+///
+/// P2PK is credited to the address of its key, as GoByte Core does: the
+/// 850,000 GBX coinbase of block 1 is such an output.
+pub fn address_from_script(script: &Script, network: Network) -> Option<String> {
+    let bytes = script.as_bytes();
+    if script.is_p2pkh() && bytes.len() == 25 {
+        Some(encode_address(pubkey_address_prefix(network), &bytes[3..23]))
+    } else if script.is_p2sh() && bytes.len() == 23 {
+        Some(encode_address(script_address_prefix(network), &bytes[2..22]))
+    } else {
+        let hash = hash160::Hash::hash(p2pk_public_key(script)?).to_byte_array();
+        Some(address_from_pubkey_hash(&hash, network))
+    }
 }
 
 #[cfg(test)]
@@ -141,10 +162,54 @@ mod tests {
     }
 
     #[test]
+    fn header_hashes_follow_the_parent_links() {
+        let mut headers: Vec<Header> = Vec::new();
+        for nonce in 0..3 {
+            headers.push(Header {
+                version: Version::from_consensus(1),
+                prev_blockhash: headers.last().map_or(BlockHash::from_byte_array([0u8; 32]), block_hash),
+                merkle_root: "dc9a719dc1bcda39107ea55424f00cab512170a1cb69efa08531f483f2399f21".parse().unwrap(),
+                time: 1510848000,
+                bits: CompactTarget::from_consensus(0x1e0ffff0),
+                nonce,
+            });
+        }
+        let mut hashes = Vec::new();
+        push_header_hashes(&headers, &mut hashes);
+        assert_eq!(hashes, headers.iter().map(block_hash).collect::<Vec<_>>());
+
+        push_header_hashes(&[], &mut hashes);
+        assert_eq!(hashes.len(), 3);
+    }
+
+    #[test]
     fn genesis_p2pk_address() {
         let script_hex = "41043e5a5fbfbb2caa5f4b7c8fd24d890d6c244de254d579b5ba629f64c1b48275f59e0e1c834a60f6ffb4aaa022aaa4866434ca729a12465f80618fb2070045cb16ac";
         let script = ScriptBuf::from_hex(script_hex).unwrap();
-        assert!(address_from_script(script.as_script(), Network::Mainnet).is_none());
+        assert_eq!(
+            address_from_script(script.as_script(), Network::Mainnet).as_deref(),
+            Some("GgezBbQkoQJs5eCLBj9uDyzU1U5PWwVHPD")
+        );
+    }
+
+    // Outputs of block 1692000, addresses as reported by GoByte Core.
+    #[test]
+    fn mainnet_p2pkh_addresses() {
+        for (script, address) in [
+            ("76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac", "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"),
+            ("76a914a4ce2014be5d18a3106814bff0eea6b8c987da1088ac", "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj"),
+        ] {
+            let script = ScriptBuf::from_hex(script).unwrap();
+            assert_eq!(address_from_script(script.as_script(), Network::Mainnet).as_deref(), Some(address));
+        }
+    }
+
+    #[test]
+    fn scripts_without_an_address() {
+        for script in ["6a", "", "ac", "21ac", "5121ac"] {
+            let script = ScriptBuf::from_hex(script).unwrap();
+            assert!(address_from_script(script.as_script(), Network::Mainnet).is_none());
+        }
     }
 
     #[test]

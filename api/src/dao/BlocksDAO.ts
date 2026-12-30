@@ -152,7 +152,9 @@ export default class BlocksDAO {
     const stats = ChainStats.fromRow(row);
 
     const superblockInterval = SUPERBLOCK_INTERVALS[NETWORK];
-    const nextSuperblockHeight = row.latest_superblock_height + superblockInterval;
+    const nextSuperblockHeight = stats.latestSuperblockHeight != null
+      ? stats.latestSuperblockHeight + superblockInterval
+      : undefined;
 
     return ChainStats.fromObject({
       ...stats,
@@ -260,8 +262,9 @@ export default class BlocksDAO {
       .where('transactions.block_height', height)
       .groupBy('blocks.superblock')
       .select('blocks.superblock')
-      .select(this.knex.raw('SUM(tx_outputs.value) AS total')) as any[];
+      .select(this.knex.raw('SUM(tx_outputs.value) AS total'))
+      .select(this.knex.raw('json_agg(tx_outputs.value ORDER BY tx_outputs.vout_index) AS outputs')) as any[];
 
-    return row != null ? { total: Number(row.total), superblock: row.superblock } : null;
+    return row != null ? { total: Number(row.total), superblock: row.superblock, outputs: row.outputs.map(Number) } : null;
   };
 }

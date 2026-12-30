@@ -1,9 +1,8 @@
-use std::net::SocketAddr;
 use std::sync::mpsc;
 use std::thread;
 use tracing::{debug, info};
 
-use crate::config::Config;
+use crate::config::{Config, chainlock_activation_height};
 use crate::errors::block_index_error::BlockIndexError;
 use crate::p2p::{P2PClient, P2PError};
 use crate::p2p_converter;
@@ -49,6 +48,7 @@ impl BlockProcessor {
         if db_height >= chain_height {
             info!(chain_height, db_height, "Already up to date");
             self.sync_masternodes().await?;
+            self.sync_chain_locks().await?;
             return Ok(chain_height);
         }
 
@@ -57,8 +57,8 @@ impl BlockProcessor {
 
         info!(from = start, to = chain_height, blocks = total, "Catching up via P2P");
 
-        let p2p_addr: SocketAddr = format!("{}:{}", config.p2p_host, config.p2p_port)
-            .parse()
+        let p2p_addr = config
+            .p2p_addr()
             .map_err(|e| BlockIndexError::UnexpectedError(format!("Invalid P2P address: {}", e)))?;
 
         let block_batch_size = config.p2p_batch_size;
@@ -66,7 +66,7 @@ impl BlockProcessor {
 
         // Final merged stream the DB consumer reads from.
         let (block_tx, block_rx) =
-            mpsc::sync_channel::<(i64, dashcore::block::Block)>(block_batch_size * 2);
+            mpsc::sync_channel::<(i64, dashcore::BlockHash, dashcore::block::Block)>(block_batch_size * 2);
 
         let mut p2p_handles: Vec<tokio::task::JoinHandle<Result<(), P2PError>>> = Vec::new();
         let merge_handle: Option<thread::JoinHandle<()>>;
@@ -120,9 +120,9 @@ impl BlockProcessor {
             );
 
             let (a_tx, a_rx) =
-                mpsc::sync_channel::<(i64, dashcore::block::Block)>(P2P_PREFETCH_BUFFER);
+                mpsc::sync_channel::<(i64, dashcore::BlockHash, dashcore::block::Block)>(P2P_PREFETCH_BUFFER);
             let (b_tx, b_rx) =
-                mpsc::sync_channel::<(i64, dashcore::block::Block)>(P2P_PREFETCH_BUFFER);
+                mpsc::sync_channel::<(i64, dashcore::BlockHash, dashcore::block::Block)>(P2P_PREFETCH_BUFFER);
 
             let a_handle = tokio::task::spawn_blocking(move || -> Result<(), P2PError> {
                 let mut p2p = P2PClient::connect(p2p_addr, network)?;
@@ -182,6 +182,10 @@ impl BlockProcessor {
         }
 
         // ── Consumer loop: drain merged stream, accumulate, flush on batch full.
+        // Locks that arrive from here on are marked by sync_chain_locks below.
+        let chainlocked = chainlock_activation_height(network)
+            ..=self.rpc.get_best_chainlock_height().await?.unwrap_or(-1);
+
         let mut client = self.db.begin().await?;
         let mut indexed: i64 = 0;
         let mut last_height = db_height;
@@ -189,14 +193,25 @@ impl BlockProcessor {
         let mut db_tx = client.transaction().await?;
         let mut utxo_cache = UtxoCache::new(UTXO_CACHE_MAX_ENTRIES);
 
-        while let Ok((height, raw_block)) = block_rx.recv() {
+        while let Ok((height, hash, raw_block)) = block_rx.recv() {
             if height <= last_height {
                 debug!(height, "Block already indexed, skipping");
                 continue;
             }
 
-            let block = p2p_converter::convert_block(&raw_block, height, network);
-            let p = self.prepare_block(block, true)?;
+            // The parallel path drains A then B. If A dies early, B's blocks
+            // start past the gap; committing them would leave a hole that a
+            // height-based restart never revisits. Refuse non-contiguous data.
+            if height != last_height + 1 {
+                return Err(BlockIndexError::UnexpectedError(format!(
+                    "Catch-up gap: expected block {}, received {} — aborting before writing non-contiguous blocks",
+                    last_height + 1,
+                    height
+                )));
+            }
+
+            let block = p2p_converter::convert_block(&raw_block, &hash.to_string(), height, network);
+            let p = self.prepare_block(block, chainlocked.contains(&height))?;
             pending.push(p);
             last_height = height;
             indexed += 1;
@@ -243,14 +258,7 @@ impl BlockProcessor {
 
         self.sync_masternodes().await?;
 
-        let backfill_client = self.db.begin().await?;
-        let backfilled = self.db.backfill_chain_locks(&**backfill_client).await?;
-        if backfilled > 0 {
-            info!(
-                rows = backfilled,
-                "Backfilled chain locks for previously unlocked transactions"
-            );
-        }
+        self.sync_chain_locks().await?;
 
         info!(chain_height, indexed, "Catch-up complete");
         Ok(chain_height)

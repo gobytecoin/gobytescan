@@ -57,7 +57,7 @@ the cursor is the only position marker.
 ### Extended Public Keys
 
 Four endpoints resolve a BIP44 **account-level** extended public key
-(`m/44'/176'/account'`) to the addresses a wallet actually uses, so a client does
+(`m/44'/5'/account'`) to the addresses a wallet actually uses, so a client does
 not have to derive addresses, discover which are used, and merge per-address
 results itself.
 
@@ -128,16 +128,7 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | operatorReward     | number   |
 | scriptPayout       | string   |
 | inputsHash         | string   |
-| platformNodeID     | string   |
-| platformP2PPort    | number   |
-| platformHTTPPort   | number   |
 | payloadSig         | string   |
-| netInfo            | ExtNetInfo (v3+) |
-| payouts            | PayoutShare[] (v3+) |
-| shares             | CollateralShare[] (v3+) |
-| joinSigs           | string[] (v3+) |
-| earlyPeriodBlocks  | number (v3+) |
-| earlyPenalty       | string (v3+) |
 
 #### ProUpServTx
 | Field                | Type   |
@@ -149,11 +140,7 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | port                 | number |
 | scriptOperatorPayout | string |
 | inputsHash           | string |
-| platformNodeID       | string |
-| platformP2PPort      | number |
-| platformHTTPPort     | number |
 | payloadSig           | string |
-| netInfo              | ExtNetInfo (v3+) |
 
 #### ProUpRegTx
 | Field          | Type   |
@@ -166,7 +153,6 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | scriptPayout   | string |
 | inputsHash     | string |
 | payloadSig     | string |
-| payouts        | PayoutShare[] (v3+) |
 
 #### ProUpRevTx
 | Field      | Type   |
@@ -186,8 +172,6 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | merkleRootQuorums | string \| null |
 | bestCLHeightDiff  | string \| null |
 | bestCLSignature   | string \| null |
-| creditPoolBalance | string \| null |
-| merkleRootAssetUnlocks | string \| null |
 
 #### QcTx
 | Field      | Type     |
@@ -195,35 +179,6 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | version    | number   |
 | height     | number   |
 | commitment | QfCommit |
-
-#### ExtNetInfo
-| Field   | Type                                    |
-|---------|-----------------------------------------|
-| version | number                                  |
-| entries | Record<string, NetInfoEntry[]> (keys: `core_p2p`, `platform_p2p`, `platform_https`) |
-
-#### NetInfoEntry
-| Field   | Type           |
-|---------|----------------|
-| type    | number         |
-| network | number \| null |
-| address | string \| null |
-| port    | number \| null |
-
-#### PayoutShare
-| Field        | Type   |
-|--------------|--------|
-| scriptPayout | string |
-| reward       | number |
-
-#### CollateralShare
-| Field        | Type   |
-|--------------|--------|
-| amount       | string |
-| scriptRefund | string |
-| scriptReward | string |
-| keyIdOwner   | string |
-
 
 #### OutPoint
 | Field | Type   |
@@ -245,19 +200,11 @@ If a payload can't be decoded, `extraPayload` is `{"raw": "<hex>"}`.
 | quorumSig       | string         |
 | sig             | string         |
 
-#### MnHfSignal
-| Field      | Type   |
-|------------|--------|
-| versionBit | number |
-| quorumHash | string |
-| sig        | string |
-
 #### Output
 | Field    | Type   |
 |----------|--------|
 | satoshis | string |
 | script   | string |
-
 
 ---
 
@@ -299,7 +246,6 @@ Returns a paginated list of blocks.
       "timestamp": "2023-01-01T00:00:00.000Z",
       "txCount": 5,
       "size": 1234,
-      "creditPoolBalance": 500000,
       "difficulty": 123456.789,
       "merkleRoot": "abcdef1234...",
       "previousBlockHash": "000000000000efgh5678...",
@@ -327,14 +273,13 @@ Returns a paginated list of blocks.
 | `timestamp`         | string  | ISO 8601 timestamp                                           |
 | `txCount`           | number  | Number of transactions in the block                          |
 | `size`              | number  | Block size in bytes                                          |
-| `creditPoolBalance` | number  | Credit pool balance at this block                            |
 | `difficulty`        | number  | Mining difficulty                                            |
 | `merkleRoot`        | string  | Merkle root hash                                             |
 | `previousBlockHash` | string  | Hash of the previous block                                   |
 | `nonce`             | number  | Mining nonce                                                 |
 | `confirmations`     | number  | Number of confirmations (`tip height - block height + 1`)    |
 | `superblock`        | boolean | Whether this block is a governance superblock                |
-| `fees`              | number  | Fees in satoshis, excluding subsidy; `null` if unknown          |
+| `fees`              | number  | Fees in duffs, excluding subsidy; `null` if unknown          |
 
 ---
 
@@ -398,7 +343,6 @@ Returns a single block by its hash.
   "timestamp": "2023-01-01T00:00:00.000Z",
   "txCount": 5,
   "size": 1234,
-  "creditPoolBalance": 500000,
   "difficulty": 123456.789,
   "merkleRoot": "abcdef1234...",
   "previousBlockHash": "000000000000efgh5678...",
@@ -421,7 +365,7 @@ Returns a single block by its hash.
 
 ### GET /blocks/:height/reward
 
-Returns how a block's coinbase was paid out. Subsidy and fees come from GoByte Core `getblockstats`, the masternode payment from `masternode payments`.
+Returns how a block's coinbase was paid out. Subsidy and fees come from GoByte Core `getblockstats`, the masternode payment from `masternode payments`. GoByte Core 0.16 lacks that command; there the payment is the consensus share (50%, 60% above block 124000, 70% above block 141280, fees included), counted only if the coinbase paid it.
 
 **Path Parameters**
 
@@ -433,24 +377,22 @@ Returns how a block's coinbase was paid out. Subsidy and fees come from GoByte C
 
 ```json
 {
-  "height": 1580496,
-  "subsidy": 238104286,
-  "fees": 93981,
-  "miner": 59549567,
-  "masternode": 178648700,
-  "platform": 0,
-  "treasury": 500000000
+  "height": 1692000,
+  "subsidy": 673015835,
+  "fees": 0,
+  "miner": 201904752,
+  "masternode": 471111083,
+  "treasury": 0
 }
 ```
 
 | Field        | Type   | Description                                                                              |
 |--------------|--------|------------------------------------------------------------------------------------------|
 | `height`     | number | Block height                                                                             |
-| `subsidy`    | number | Block subsidy in satoshis                                                                   |
-| `fees`       | number | Transaction fees in the block, in satoshis                                                  |
+| `subsidy`    | number | Block subsidy in duffs                                                                   |
+| `fees`       | number | Transaction fees in the block, in duffs                                                  |
 | `miner`      | number | Paid to the miner: `subsidy + fees − masternode`                                         |
-| `masternode` | number | Paid to the masternode, including `platform`                                             |
-| `platform`   | number | Always `0` (GoByte has no Evolution Platform credit pool)                     |
+| `masternode` | number | Paid to the masternode, operator share included                                          |
 | `treasury`   | number | Superblock payouts: coinbase total `− subsidy − fees`, never negative. `0` otherwise     |
 
 **Response `404`**
@@ -495,7 +437,7 @@ Returns a paginated list of transactions. Include pending transactions
           "sequence": null,
           "scriptSigASM": null,
           "amount": "100000",
-          "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw"
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"
         }
       ],
       "vOut": [
@@ -503,7 +445,7 @@ Returns a paginated list of transactions. Include pending transactions
           "value": "100000000",
           "number": 0,
           "scriptPubKeyASM": "OP_DUP OP_HASH160 ...",
-          "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw"
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"
         }
       ],
       "confirmations": 10,
@@ -553,7 +495,7 @@ Returns a single transaction by its hash.
       "sequence": null,
       "scriptSigASM": null,
       "amount": "100000",
-      "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw"
+      "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"
     }
   ],
   "vOut": [
@@ -561,7 +503,7 @@ Returns a single transaction by its hash.
       "value": "100000000",
       "number": 0,
       "scriptPubKeyASM": "OP_DUP OP_HASH160 ...",
-      "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw"
+      "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"
     }
   ],
   "confirmations": 10,
@@ -584,7 +526,7 @@ Returns a single transaction by its hash.
 | `blockHeight`    | number \| null | Height of the block containing this transaction                                              |
 | `blockHash`      | string \| null | Hash of the block containing this transaction                                                |
 | `timestamp`      | string \| null | ISO 8601 block timestamp, or `null` for pending transactions                                 |
-| `amount`         | string \| null | Transferred value in satoshis (sum of outputs less change), `null` if unavailable               |
+| `amount`         | string \| null | Total output value in duffs (sum of all outputs, including change), `null` if unavailable               |
 | `version`        | number \| null | Transaction version                                                                          |
 | `size`           | number \| null | Transaction size in bytes                                                                    |
 | `vIn`            | VIn[]          | Array of transaction inputs, in on-chain input order                                         |
@@ -623,7 +565,7 @@ DIP-2 special-transaction type values. The numeric value is returned in the `typ
 
 | Field              | Type             | Description                                                                                     |
 |--------------------|------------------|-------------------------------------------------------------------------------------------------|
-| `value`            | string \| null   | Output value in satoshis                                                                           |
+| `value`            | string \| null   | Output value in duffs                                                                           |
 | `number`           | number \| null   | Output index within the transaction                                                             |
 | `scriptPubKeyASM`  | string \| null   | Output script in ASM format. Display form — disassembly is not byte-reversible                   |
 | `scriptPubKeyHex`  | string \| null   | Raw output script hex, exactly as it appears on chain. Use this to sign                          |
@@ -637,6 +579,52 @@ DIP-2 special-transaction type values. The numeric value is returned in the `typ
 `addresses` is derived from the script for bare multisig, where the indexer resolves
 no single address. When an output has both a mempool and a confirmed spend, the
 confirmed one is reported.
+
+---
+
+### POST /transaction/broadcast
+
+Broadcasts a signed raw transaction to the GoByte network via GoByte Core `sendrawtransaction`. The API never sees private keys: the transaction signature is the authorization. Core validates the transaction and its fee before relaying.
+
+**Body**
+
+| Field | Type   | Description                        |
+|-------|--------|------------------------------------|
+| `hex` | string | Signed raw transaction, hex-encoded |
+
+**Response `200`**
+
+```json
+{ "txid": "abcdef1234..." }
+```
+
+**Response `400`** — malformed body, or Core rejected the transaction (decode error, missing or already-spent inputs, mempool conflict, fee outside Core's accepted range, etc.).
+
+**Response `503`** — the API's GoByte Core node is unavailable.
+
+---
+
+### GET /events/isdLock/:hash
+
+Server-Sent Events stream that emits the InstantSend lock for one transaction as soon as the indexer receives it. Intended for services that need the raw lock with minimal delay.
+
+The response is `text/event-stream`:
+
+```
+event: islock
+data: {"txid":"...","instantLock":"..."}
+```
+
+`instantLock` is the raw ISLOCK hex. The stream closes after sending it.
+
+- `event: timeout` with `data: {}` means no lock arrived within 60 seconds; the client may reconnect.
+- A `: heartbeat` comment is sent every 15 seconds to keep the connection alive through proxies.
+
+On connect the API subscribes to the live feed
+
+**Response `400`** — invalid transaction hash.
+
+**Response `406`** — the client explicitly refuses `text/event-stream`.
 
 ---
 
@@ -698,7 +686,7 @@ Returns a paginated list of addresses.
 {
   "resultSet": [
     {
-      "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+      "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
       "firstSeenBlock": 1000,
       "firstSeenTx": "abcdef1234...",
       "lastSeenBlock": 100000,
@@ -733,13 +721,13 @@ Returns a single address with aggregated balance and activity stats.
 
 | Parameter | Type   | Constraints                              | Description  |
 |-----------|--------|------------------------------------------|--------------|
-| `address` | string | GoByte base58check address | GoByte address |
+| `address` | string | length 33–35, alphanumeric (`[0-9A-Za-z]`) | GoByte address |
 
 **Response `200`**
 
 ```json
 {
-  "address": "XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At",
+  "address": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
   "firstSeenBlock": "0000000000000011c157d5c2bcea7a435370f6675b306f34c1b6084df32ce4c0",
   "firstSeenBlockTimestamp": "2026-04-24T15:30:24.000Z",
   "firstSeenTx": "c895cb8dbc81821c2ae5d79b4697527d9e8c4ae84e568adaa768f84fb9db094f",
@@ -763,9 +751,9 @@ Returns a single address with aggregated balance and activity stats.
 | `lastSeenBlock`  | string \| null | Hash of the block where address was last seen                          |
 | `lastSeenTx`     | string \| null | Hash of the transaction where address was last seen                    |
 | `txCount`        | string         | Total number of transactions involving this address (inputs + outputs) |
-| `received`       | string         | Total value received in satoshis                                          |
-| `sent`           | string         | Total value sent in satoshis                                              |
-| `balance`        | string         | Current balance in satoshis (`received - sent`)                           |
+| `received`       | string         | Total value received in duffs                                          |
+| `sent`           | string         | Total value sent in duffs                                              |
+| `balance`        | string         | Current balance in duffs (`received - sent`)                           |
 
 > Numeric stats are returned as strings to preserve precision for large values.
 
@@ -784,7 +772,7 @@ Returns balance and transaction count for up to 100 addresses in one call.
 | `addresses` | string | 1–100 addresses, comma-separated, each length 33–35 alphanumeric (`[0-9A-Za-z]`) | Addresses to look up. Required. |
 
 ```
-GET /addresses/info?addresses=XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At,XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw
+GET /addresses/info?addresses=GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj,GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR
 ```
 
 **Response `200`**
@@ -792,12 +780,12 @@ GET /addresses/info?addresses=XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At,XdAUmwtig27HBG6
 ```json
 [
   {
-    "address": "XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At",
+    "address": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
     "balance": "950718575",
     "txCount": 2
   },
   {
-    "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+    "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
     "balance": "0",
     "txCount": 0
   }
@@ -809,7 +797,7 @@ GET /addresses/info?addresses=XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At,XdAUmwtig27HBG6
 | Field     | Type   | Description                                              |
 |-----------|--------|----------------------------------------------------------|
 | `address` | string | GoByte address                                             |
-| `balance` | string | Current balance in satoshis                                 |
+| `balance` | string | Current balance in duffs                                 |
 | `txCount` | number | Total number of transactions involving this address       |
 
 Entries come back in the order they were requested, one per requested address — a
@@ -827,6 +815,153 @@ address's full history.
 
 ---
 
+### GET /addresses/payouts
+
+Returns the latest 100 coinbase payouts and a full-history summary for up to 100
+addresses in one call. A payout is a block reward output paid to the address:
+miner, masternode payee, or treasury. Ordinary transfers are not included — use
+[`GET /address/:address/transactions`](#get-addressaddresstransactions) for
+those.
+
+**Query Parameters**
+
+| Parameter   | Type   | Constraints                                             | Description            |
+|-------------|--------|---------------------------------------------------------|------------------------|
+| `addresses` | string | 1–100 addresses, comma-separated, each length 33–35 alphanumeric (`[0-9A-Za-z]`) | Addresses to look up. Required. |
+
+```
+GET /addresses/payouts?addresses=GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj,GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR
+```
+
+**Response `200`**
+
+```json
+[
+  {
+    "address": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
+    "payouts": [
+      {
+        "txid": "abcdef1234...",
+        "amount": "150000000",
+        "timestamp": "2023-01-01T00:00:00.000Z"
+      },
+      {
+        "txid": "0123456789...",
+        "amount": "140000000",
+        "timestamp": "2022-12-31T00:00:00.000Z"
+      }
+    ],
+    "summary": {
+      "payoutCount": 42,
+      "totalAmount": "6300000000"
+    }
+  },
+  {
+    "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+    "payouts": [],
+    "summary": {
+      "payoutCount": 0,
+      "totalAmount": "0"
+    }
+  }
+]
+```
+
+#### Address Payouts Object
+
+| Field     | Type           | Description                                             |
+|-----------|----------------|---------------------------------------------------------|
+| `address` | string         | GoByte address                                            |
+| `payouts` | Payout[]       | Latest 100 payouts, newest first                        |
+| `summary` | PayoutSummary  | Totals over the address's entire payout history         |
+
+#### Payout Object
+
+| Field       | Type   | Description                                  |
+|-------------|--------|----------------------------------------------|
+| `txid`      | string | Hash of the coinbase transaction             |
+| `amount`    | string | Payout value in duffs                        |
+| `timestamp` | string | Block timestamp (ISO 8601)                   |
+
+#### Payout Summary Object
+
+| Field         | Type   | Description                                      |
+|---------------|--------|--------------------------------------------------|
+| `payoutCount` | number | Total number of payouts, all time                |
+| `totalAmount` | string | Sum of all payouts in duffs, all time            |
+
+Entries come back in the order they were requested, one per requested address — a
+repeated address yields a repeated entry. Addresses with no payouts (including
+addresses that have never appeared on chain) return an empty `payouts` array and
+a zero summary; there is no `404` for this endpoint.
+
+The response is bounded by `addresses × 100`: the endpoint never walks the
+address's full history. `summary` is computed from a per-address covering index,
+not by joining every historical payout. For a paginated full history instead,
+use [`GET /address/:address/transactions`](#get-addressaddresstransactions)
+with `transaction_type=COINBASE`.
+
+**Response `400`** — `addresses` missing, malformed, or over 100 entries.
+
+---
+
+### GET /address/:address/payouts
+
+Returns the full coinbase payout history for one address, paginated. Uses the
+same precomputed payout index as
+[`GET /addresses/payouts`](#get-addressespayouts); the page and the count are
+index range scans, so the cost does not grow with the address's history.
+
+**Path Parameters**
+
+| Parameter | Type   | Constraints                                | Description  |
+|-----------|--------|--------------------------------------------|--------------|
+| `address` | string | length 33–35, alphanumeric (`[0-9A-Za-z]`) | GoByte address |
+
+**Query Parameters:** [Pagination](#pagination-query-parameters)
+
+`order` defaults to `desc` (newest first) for this endpoint.
+
+```
+GET /address/GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj/payouts?page=1&limit=10&order=desc
+```
+
+**Response `200`**
+
+```json
+{
+  "resultSet": [
+    {
+      "txid": "abcdef1234...",
+      "amount": "150000000",
+      "timestamp": "2023-01-01T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 42
+  }
+}
+```
+
+#### Payout Object
+
+| Field       | Type   | Description                                  |
+|-------------|--------|----------------------------------------------|
+| `txid`      | string | Hash of the coinbase transaction             |
+| `amount`    | string | Payout value in duffs                        |
+| `timestamp` | string | Block timestamp (ISO 8601)                   |
+
+Entries are coinbase payouts only (miner, masternode payee, treasury), newest
+first by default. Unknown addresses have never appeared on chain and return an
+empty `resultSet`; per the standard paginated wrapper, `total` is `-1` when the
+page is empty.
+
+**Response `400`** — invalid address, `page`, `limit`, or `order`.
+
+---
+
 ### GET /address/:address/transactions
 
 Returns a paginated list of transactions (confirmed and pending) involving the given address — either as input sender or output recipient.
@@ -835,7 +970,7 @@ Returns a paginated list of transactions (confirmed and pending) involving the g
 
 | Parameter | Type   | Constraints                                | Description  |
 |-----------|--------|--------------------------------------------|--------------|
-| `address` | string | GoByte base58check address | GoByte address |
+| `address` | string | length 33–35, alphanumeric (`[0-9A-Za-z]`) | GoByte address |
 
 **Query Parameters:** [Pagination](#pagination-query-parameters), plus optional filter:
 
@@ -886,7 +1021,7 @@ Returns a paginated list of unspent transaction outputs (UTXOs) for the given ad
 
 | Parameter | Type   | Constraints                                | Description  |
 |-----------|--------|--------------------------------------------|--------------|
-| `address` | string | GoByte base58check address | GoByte address |
+| `address` | string | length 33–35, alphanumeric (`[0-9A-Za-z]`) | GoByte address |
 
 **Query Parameters:** [Pagination](#pagination-query-parameters). `order` sorts by UTXO amount (`asc`/`desc`).
 
@@ -898,7 +1033,7 @@ Returns a paginated list of unspent transaction outputs (UTXOs) for the given ad
     {
       "prevTxHash": "abcdef1234...",
       "vOutIndex": 0,
-      "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+      "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
       "amount": "100000000",
       "scriptPubKeyHex": "76a9141b2a522cc8d42b0be7ceb8db711416794d50c84688ac",
       "blockHeight": 2200000,
@@ -923,7 +1058,7 @@ Returns a paginated list of unspent transaction outputs (UTXOs) for the given ad
 | `prevTxHash`      | string \| null | Hash of the transaction holding the unspent output                              |
 | `vOutIndex`       | number \| null | Output index within that transaction                                            |
 | `address`         | string \| null | Address the output pays                                                         |
-| `amount`          | string \| null | Output value in satoshis                                                           |
+| `amount`          | string \| null | Output value in duffs                                                           |
 | `scriptPubKeyHex` | string \| null | Raw output script hex — the script that must be signed to spend this UTXO       |
 | `blockHeight`     | number \| null | Height of the block containing the output; `null` while it is still unconfirmed |
 | `timestamp`       | string \| null | Timestamp of the block                                                          |
@@ -957,7 +1092,7 @@ HD wallets that spend across a whole address set in a single call.
 | `addresses` | string | 1–100 addresses, comma-separated, each length 33–35 alphanumeric (`[0-9A-Za-z]`) | Addresses to look up. Required. |
 
 ```
-GET /addresses/utxo?addresses=XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At,XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw
+GET /addresses/utxo?addresses=GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj,GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR
 ```
 
 **Response `200`**
@@ -967,7 +1102,7 @@ GET /addresses/utxo?addresses=XwykuvxKBWT2dGN2Q9Y4Dqwo5riyf3C2At,XdAUmwtig27HBG6
   {
     "prevTxHash": "abcdef1234...",
     "vOutIndex": 0,
-    "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+    "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
     "amount": "100000000",
     "scriptPubKeyHex": "76a9141b2a522cc8d42b0be7ceb8db711416794d50c84688ac",
     "blockHeight": 2200000,
@@ -1004,18 +1139,18 @@ Returns a paginated rich-list view: addresses sorted by current UTXO balance, ea
 {
   "resultSet": [
     {
-      "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+      "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
       "balance": "543210000000000",
       "concentration": "5.123456789012"
     },
     {
-      "address": "XfooBar...",
+      "address": "GfooBar...",
       "balance": "100000000000",
       "concentration": "0.000943217650"
     },
     {
       "address": "others",
-      "balance": "<remaining satoshis>",
+      "balance": "<remaining duffs>",
       "concentration": "<remaining percent>"
     }
   ],
@@ -1033,17 +1168,17 @@ Returns a paginated rich-list view: addresses sorted by current UTXO balance, ea
 }
 ```
 
-`utxoSummary` is the GoByte Core `gettxoutsetinfo` snapshot used for `concentration`: the block it was taken at, the number of unspent outputs, and their total in satoshis.
+`utxoSummary` is the GoByte Core `gettxoutsetinfo` snapshot used for `concentration`: the block it was taken at, the number of unspent outputs, and their total in duffs.
 
 #### Address Balance Object
 
 | Field           | Type           | Description                                                                                          |
 |-----------------|----------------|------------------------------------------------------------------------------------------------------|
 | `address`       | string \| null | GoByte address, or the literal `"others"` for the aggregate row (see below)                            |
-| `balance`       | string \| null | UTXO balance in satoshis (1 GBX = 10⁸ satoshis)                                                           |
+| `balance`       | string \| null | UTXO balance in duffs (1 GBX = 10⁸ duffs)                                                           |
 | `concentration` | string \| null | Share of total chain supply held by this address, in percent. Fixed-decimal string with 12 decimals. |
 
-**The `"others"` row.** The last entry in `resultSet` is always a synthetic row with `address: "others"` representing every address *not* on the current page. Its `balance` is `chain_supply_in_satoshis − sum(balances on this page)` and its `concentration` is the matching percentage. As a result, the page is constructed so that the displayed rows + `"others"` sum to 100% of supply. `pagination.limit` reflects the requested limit; under the hood the DAO is queried with `limit − 1` to leave room for the `"others"` row.
+**The `"others"` row.** The last entry in `resultSet` is always a synthetic row with `address: "others"` representing every address *not* on the current page. Its `balance` is `chain_supply_in_duffs − sum(balances on this page)` and its `concentration` is the matching percentage. As a result, the page is constructed so that the displayed rows + `"others"` sum to 100% of supply. `pagination.limit` reflects the requested limit; under the hood the DAO is queried with `limit − 1` to leave room for the `"others"` row.
 
 **Sources & freshness.**
 - `address`/`balance` come from the `address_balances` materialized view (UTXO sums grouped by address). The indexer refreshes it `CONCURRENTLY` after every live block.
@@ -1112,7 +1247,7 @@ Returns a paginated ranking of the most active addresses within a time window: a
 {
   "resultSet": [
     {
-      "address": "XmZQkfLtk3xLtbBMenTdaZMxsUBYAsRz1o",
+      "address": "GW8kzKfAWUo7owLNY6J2zcKNCjyUChnk5S",
       "firstSeenBlock": null,
       "firstSeenBlockTimestamp": null,
       "firstSeenTx": null,
@@ -1205,9 +1340,9 @@ POST /xpub
 
 | Field              | Type            | Description                                                       |
 |--------------------|-----------------|-------------------------------------------------------------------|
-| `balance`          | string          | Spendable balance in satoshis, summed over the wallet's unspent outputs |
-| `received`         | string          | Total received in satoshis — see the caveat below                    |
-| `sent`             | string          | Total sent in satoshis — see the caveat below                        |
+| `balance`          | string          | Spendable balance in duffs, summed over the wallet's unspent outputs |
+| `received`         | string          | Total received in duffs — see the caveat below                    |
+| `sent`             | string          | Total sent in duffs — see the caveat below                        |
 | `txCount`          | number          | Distinct transactions involving any wallet address                |
 | `addressCount`     | number          | Addresses scanned across both branches                            |
 | `usedAddressCount` | number          | Of those, how many have appeared on chain                         |
@@ -1261,13 +1396,13 @@ POST /xpub/addresses
 {
   "resultSet": [
     {
-      "address": "XcRPV2fziA8rRvkh9ydzjxEd1P3Xe2ZAsT",
+      "address": "GS1nwuCzCh3wczGJGyDpquXSrAszCVGcCN",
       "branch": 0,
       "index": 0,
       "used": true
     },
     {
-      "address": "XyhmYjdUor6fVgUjmNvbJ4sztniJ5XzHNL",
+      "address": "GXcG9GEXo9rHzBiBdpf8zFEqL1jthWbeG7",
       "branch": 0,
       "index": 1,
       "used": false
@@ -1424,7 +1559,7 @@ Returns counts, fees and CoinJoin volume of confirmed transactions over `[timest
 
 **Categories:**
 
-- **Special** — `type > 0` (GBX special transactions: ProRegTx, ProUpServTx, etc.)
+- **Special** — `type > 0` (GoByte special transactions: ProRegTx, ProUpServTx, etc.)
 - **CoinJoin** — `coinjoin = TRUE`
 - **Multisig** — `multisig = TRUE` (bare multisig outputs or P2SH-wrapped multisig redeem scripts)
 - **Normal** — `type = 0 AND coinjoin = FALSE AND multisig = FALSE`
@@ -1455,9 +1590,9 @@ Pending (mempool) transactions are excluded. Coinbase transactions are included 
 | `coinjoin`       | number \| null | Confirmed CoinJoin transactions in the range                                                        |
 | `multisig`       | number \| null | Confirmed multisig transactions in the range                                                        |
 | `normal`         | number \| null | Confirmed transactions that are none of the above in the range                                      |
-| `fees`           | number \| null | Sum of transaction fees in satoshis. GoByte has no asset unlock transactions                        |
-| `averageFee`     | number \| null | `fees` divided by the number of fee-paying transactions, in satoshis. `null` if none paid a fee        |
-| `coinjoinAmount` | number \| null | Sum of CoinJoin transaction outputs in satoshis (mixed volume)                                         |
+| `fees`           | number \| null | Sum of transaction fees in duffs. AssetUnlock fees are read from the payload                        |
+| `averageFee`     | number \| null | `fees` divided by the number of fee-paying transactions, in duffs. `null` if none paid a fee        |
+| `coinjoinAmount` | number \| null | Sum of CoinJoin transaction outputs in duffs (mixed volume)                                         |
 
 > All fields are `null` when no rows can be derived (e.g. no indexed blocks). Otherwise counts are `0` or positive integers.
 
@@ -1471,41 +1606,6 @@ Returned when the underlying query yields no result row.
 
 ---
 
-### GET /transactions/assetlocks/stats
-
-Returns counts and amounts of confirmed AssetLock (deposit to Platform) and AssetUnlock (withdrawal from Platform) transactions over `[timestamp_start, timestamp_end)` by block timestamp. Defaults to the last 24 hours.
-
-**Query Parameters**
-
-| Parameter         | Type   | Default                 | Description             |
-|-------------------|--------|-------------------------|-------------------------|
-| `timestamp_start` | string | 24 hours ago (ISO 8601) | Start of the time range |
-| `timestamp_end`   | string | now (ISO 8601)          | End of the time range   |
-
-**Response `200`**
-
-```json
-{
-  "assetLock": { "count": 35, "amount": "2259367476" },
-  "assetUnlock": { "count": 69, "amount": "11796092063" }
-}
-```
-
-| Field                | Type   | Description                                                                  |
-|----------------------|--------|------------------------------------------------------------------------------|
-| `assetLock.count`    | number | AssetLock transactions in the range                                          |
-| `assetLock.amount`   | string | Locked amount in satoshis: the AssetLock `OP_RETURN` outputs, change excluded   |
-| `assetUnlock.count`  | number | AssetUnlock transactions in the range                                        |
-| `assetUnlock.amount` | string | Withdrawn amount in satoshis                                                    |
-
-**Response `400`**
-
-```json
-{ "error": "start timestamp cannot be more than end timestamp" }
-```
-
----
-
 ### GET /supply
 
 Returns the total supply of the indexed network from GoByte Core `gettxoutsetinfo`: the sum of all unspent outputs. Same snapshot as `utxoSummary` in `/addresses/rich-list`, cached for 30 minutes.
@@ -1513,12 +1613,12 @@ Returns the total supply of the indexed network from GoByte Core `gettxoutsetinf
 **Response `200`**
 
 ```json
-{ "totalSupply": "2360586620005817" }
+{ "totalSupply": "1862821423663035" }
 ```
 
 | Field         | Type   | Description           |
 |---------------|--------|-----------------------|
-| `totalSupply` | string | Total supply in satoshis |
+| `totalSupply` | string | Total supply in duffs |
 
 ---
 
@@ -1571,7 +1671,7 @@ Additional optional filters:
 | `last_paid_before`   | string  | ISO 8601 date-time                                 | Only masternodes whose `lastPaidTime` is strictly before this point |
 | `has_penalty`        | boolean |                                                    | `true` → `posPenaltyScore > 0`; `false` → `posPenaltyScore = 0`     |
 | `country`            | string  | ISO 3166-1 alpha-2 (e.g. `US`)                     | Filter by GeoIP country code resolved from the masternode address   |
-| `owner_address`      | string  | Comma-separated, up to 100 addresses               | Masternodes with one of these owner addresses                       |
+| `owner_address`      | string  | Comma-separated, up to 100 addresses               | Masternodes whose owner address is in the list |
 | `voting_address`     | string  | Comma-separated, up to 100 addresses               | Masternodes with one of these voting addresses                      |
 | `collateral_address` | string  | Comma-separated, up to 100 addresses               | Masternodes with one of these collateral addresses                  |
 | `pub_key_operator`   | string  | Comma-separated, up to 100 BLS keys (96 hex chars) | Masternodes with one of these operator public keys                  |
@@ -1586,16 +1686,17 @@ The four key filters are combined with OR: a masternode matches if any of its ke
     {
       "proTxHash": "abcdef1234...",
       "address": "1.2.3.4:9999",
-      "payee": "XaBC...",
+      "payee": "GaBC...",
       "status": "ENABLED",
       "type": "Regular",
       "posPenaltyScore": 0,
       "consecutivePayments": 0,
       "lastPaidTime": "2026-05-20T01:59:22.000Z",
       "lastPaidBlock": 1999000,
-      "ownerAddress": "XoBC...",
-      "votingAddress": "XvBC...",
-      "collateralAddress": "XcBC...",
+      "ownerAddress": "GoBC...",
+      "shares": [],
+      "votingAddress": "GvBC...",
+      "collateralAddress": "GcBC...",
       "pubKeyOperator": "abc123...",
       "createdAt": "2024-01-01T00:00:00.000Z",
       "updatedAt": "2024-01-01T00:00:00.000Z",
@@ -1606,10 +1707,7 @@ The four key filters are combined with OR: a masternode matches if any of its ke
         "latitude": 12.3456789101112131,
         "longitude": 12.3456789101112131
       },
-      "outpoint": "6ce8545e25d4f03aba1527062d9583ae01827c65b234bd979aca5954c6ae3a59-32",
-      "platformNodeId": "6d57707c196e06487d326094c964f258f5b77c35",
-      "platformP2PPort": 36656,
-      "platformHTTPPort": 1443
+      "outpoint": "6ce8545e25d4f03aba1527062d9583ae01827c65b234bd979aca5954c6ae3a59-32"
     }
   ],
   "pagination": {
@@ -1628,12 +1726,13 @@ The four key filters are combined with OR: a masternode matches if any of its ke
 | `address`             | string            | IP address and port                                               |
 | `payee`               | string            | Payout address                                                    |
 | `status`              | string            | Masternode status (e.g. `ENABLED`)                                |
-| `type`                | string            | Masternode type (e.g. `Regular`, `Evo`)                           |
+| `type`                | string            | Masternode type, always `Regular`                                 |
 | `posPenaltyScore`     | number            | Proof-of-service penalty score                                    |
 | `consecutivePayments` | number            | Number of consecutive payments received                           |
 | `lastPaidTime`        | number            | Unix timestamp of last payment                                    |
 | `lastPaidBlock`       | number            | Block height of last payment                                      |
 | `ownerAddress`        | string            | Owner address                                                     |
+| `shares`               | array             | Always empty: GoByte has no shared masternodes                    |
 | `votingAddress`       | string            | Voting address                                                    |
 | `collateralAddress`   | string            | Collateral address                                                |
 | `pubKeyOperator`      | string            | Operator public key                                               |
@@ -1641,10 +1740,6 @@ The four key filters are combined with OR: a masternode matches if any of its ke
 | `updatedAt`           | string            | ISO 8601 timestamp of last update                                 |
 | `geoIpInfo`           | GeoIpInfo \| null | Information about node ip with coordinates. Null if ip is \[::]:0 |
 | `outpoint`            | string \| null    | Collateral outpoint (`txid-vout`)                                 |
-| `platformNodeId`      | string \| null    | Platform node ID. Evo nodes only                                  |
-| `platformP2PPort`     | number \| null    | Platform P2P port. Evo nodes only                                 |
-| `platformHTTPPort`    | number \| null    | Platform HTTP port. Evo nodes only                                |
-
 
 ### GeoIpInfo Object
 
@@ -1668,14 +1763,11 @@ Returns aggregate counts of masternodes by type and status.
 
 ```json
 {
-  "total": 2944,
-  "evo": 363,
-  "regular": 2581,
-  "evoEnabled": 356,
-  "evoDisabled": 7,
-  "regularEnabled": 1697,
-  "regularDisabled": 884,
-  "requiredProposalVotes": 312
+  "total": 3259,
+  "regular": 3259,
+  "regularEnabled": 2666,
+  "regularDisabled": 593,
+  "requiredProposalVotes": 266
 }
 ```
 
@@ -1685,7 +1777,7 @@ Returns aggregate counts of masternodes by type and status.
 | `regular`               | number | Count of Regular-type masternodes                                                             |
 | `regularEnabled`        | number | Regular masternodes with status `ENABLED`                                                     |
 | `regularDisabled`       | number | Regular masternodes not in `ENABLED` status                                                   |
-| `requiredProposalVotes` | number | Proposal-approval voting-weight threshold: `ceil(regularEnabled * 0.1)`    |
+| `requiredProposalVotes` | number | Votes a proposal needs: `max(10, floor(regularEnabled / 10))` (testnet: at least 1)    |
 
 ---
 
@@ -1722,7 +1814,7 @@ Each entry uses the same shape as `ProposalVote` on `/governance/proposal/:hash`
 
 ### GET /masternode/:proTxHash/transactions
 
-Returns a paginated list of transactions involving any address tied to the given masternode — its `payee`, `ownerAddress`, `votingAddress`, or `collateralAddress` — either as an input or an output.
+Returns a paginated list of transactions involving any address tied to the given masternode — its `payee`s, `ownerAddress`, `votingAddress`, or `collateralAddress` — either as an input or an output.
 
 **Path Parameters**
 
@@ -1798,7 +1890,7 @@ Additional optional filters:
       "available": true,
       "protocolVersion": 70227,
       "services": 1037,
-      "userAgent": "/GoByte Core:22.0.0/",
+      "userAgent": "/GoByte Core:0.16.2.3/",
       "startHeight": 1999000,
       "lastSeen": "2026-06-17T11:00:00.000Z",
       "probedAt": "2026-06-17T11:46:00.000Z",
@@ -1851,11 +1943,11 @@ Only available peers advertise a user agent (see [GET /peers](#get-peers)), so u
 {
   "resultSet": [
     {
-      "userAgent": "/GoByte Core:22.0.0/",
+      "userAgent": "/GoByte Core:0.16.2.3/",
       "count": 1420
     },
     {
-      "userAgent": "/GoByte Core:21.1.1/",
+      "userAgent": "/GoByte Core:0.16.2.2/",
       "count": 310
     }
   ],
@@ -1878,7 +1970,7 @@ Only available peers advertise a user agent (see [GET /peers](#get-peers)), so u
 
 ### GET /price/:currency
 
-Returns the current GBX price for the given currency. Cached for 60 minutes. Falls back to Kraken if CoinGecko is unavailable.
+Returns the current GBX price for the given currency. Cached for 5 minutes. Source: [NestEX](https://nestex.one), GBX/USDT, with USDT taken as USD. BTC values use the BTC/USDT price on NestEX.
 
 **Path Parameters**
 
@@ -1889,11 +1981,11 @@ Returns the current GBX price for the given currency. Cached for 60 minutes. Fal
 **Response `200`**
 
 ```json
-{ "usd": 42.5 }
+{ "usd": 0.00033451 }
 ```
 
 ```json
-{ "btc": 0.00042 }
+{ "btc": 6.8666e-9 }
 ```
 
 **Response `400`** — Invalid currency (not `usd` or `btc`)
@@ -1902,7 +1994,7 @@ Returns the current GBX price for the given currency. Cached for 60 minutes. Fal
 
 ### GET /price/:currency/chart
 
-Returns GBX price for the past 24 hours, compacted to one point per hour. Cached for 60 minutes. For `usd`, falls back to Kraken if CoinGecko is unavailable. For `btc`, only CoinGecko is used.
+Returns the GBX price for the past 24 hours, one closing price per hour. Cached for 60 minutes. Built from the NestEX trade history; an hour without trades repeats the last price.
 
 **Path Parameters**
 
@@ -1914,8 +2006,8 @@ Returns GBX price for the past 24 hours, compacted to one point per hour. Cached
 
 ```json
 [
-  { "timestamp": 1741305600, "value": 42.31 },
-  { "timestamp": 1741309200, "value": 42.58 }
+  { "timestamp": 1741305600, "value": 0.00033597 },
+  { "timestamp": 1741309200, "value": 0.00033133 }
 ]
 ```
 
@@ -1930,7 +2022,7 @@ Returns GBX price for the past 24 hours, compacted to one point per hour. Cached
 
 ### GET /marketcap/:currency
 
-Returns the current GBX market cap for the given currency. Cached for 60 minutes. Provided by CoinGecko; no fallback available.
+Returns the current GBX market cap: price times the supply from `/supply`.
 
 **Path Parameters**
 
@@ -1941,7 +2033,7 @@ Returns the current GBX market cap for the given currency. Cached for 60 minutes
 **Response `200`**
 
 ```json
-{ "usd": 1234567890 }
+{ "usd": 6231.32 }
 ```
 
 **Response `400`** — Invalid currency (not `usd` or `btc`)
@@ -1950,7 +2042,7 @@ Returns the current GBX market cap for the given currency. Cached for 60 minutes
 
 ### GET /marketcap/:currency/chart
 
-Returns GBX market cap for the past 24 hours, compacted to one point per hour. Cached for 60 minutes. Provided by CoinGecko only.
+Returns the GBX market cap for the past 24 hours, one point per hour: the price chart times the current supply. Cached for 60 minutes.
 
 **Path Parameters**
 
@@ -1962,8 +2054,8 @@ Returns GBX market cap for the past 24 hours, compacted to one point per hour. C
 
 ```json
 [
-  { "timestamp": 1741305600, "value": 1234567890 },
-  { "timestamp": 1741309200, "value": 1235000000 }
+  { "timestamp": 1741305600, "value": 6258.52 },
+  { "timestamp": 1741309200, "value": 6172.09 }
 ]
 ```
 
@@ -1978,7 +2070,7 @@ Returns GBX market cap for the past 24 hours, compacted to one point per hour. C
 
 ### GET /volume/:currency
 
-Returns the current GBX 24h trading volume for the given currency. Cached for 60 minutes. Provided by CoinGecko; no fallback available.
+Returns the GBX trading volume on NestEX over the last 24 hours. Cached for 5 minutes.
 
 **Path Parameters**
 
@@ -1989,7 +2081,7 @@ Returns the current GBX 24h trading volume for the given currency. Cached for 60
 **Response `200`**
 
 ```json
-{ "usd": 98765432 }
+{ "usd": 5.44 }
 ```
 
 **Response `400`** — Invalid currency (not `usd` or `btc`)
@@ -1998,7 +2090,7 @@ Returns the current GBX 24h trading volume for the given currency. Cached for 60
 
 ### GET /volume/:currency/chart
 
-Returns GBX trading volume for the past 24 hours, compacted to one point per hour. Cached for 60 minutes. For `usd`, falls back to Kraken if CoinGecko is unavailable. For `btc`, only CoinGecko is used.
+Returns the volume traded on NestEX in each of the past 24 hours. Cached for 60 minutes.
 
 **Path Parameters**
 
@@ -2010,8 +2102,8 @@ Returns GBX trading volume for the past 24 hours, compacted to one point per hou
 
 ```json
 [
-  { "timestamp": 1741305600, "value": 98765432 },
-  { "timestamp": 1741309200, "value": 97000000 }
+  { "timestamp": 1741305600, "value": 0.2341 },
+  { "timestamp": 1741309200, "value": 0.2107 }
 ]
 ```
 
@@ -2026,18 +2118,18 @@ Returns GBX trading volume for the past 24 hours, compacted to one point per hou
 
 ### GET /governance/proposal/:hash
 
-Returns a single governance proposal by its hash, fetched directly via `gobject get`, plus the full per-vote list from `gobject getcurrentvotes <hash>` on the `votes` field. `enoughVotes` is computed against `requiredProposalVotes` from `/masternodes/stats`. `enoughFunds` is not set on this endpoint — that flag depends on global ranking and is only meaningful on the list view.
+Returns a single governance proposal by its hash, fetched directly via `gobject get`, plus the full per-vote list from `gobject getcurrentvotes <hash>` on the `votes` field and the proposal's superblock payouts on the `payouts` field. `enoughVotes` is computed against `requiredProposalVotes` from `/masternodes/stats`. `enoughFunds` is not set on this endpoint — that flag depends on global ranking and is only meaningful on the list view.
 
 ```json
 {
-  "dataHex": "7b22656e645f65706f6368223a313738353835313036302c226e616d65223a224443472d4f7065726174696f6e732d4d61792d4a756c792d3236222c227061796d656e745f61646472657373223a22376d5579617537354154793163364c6f5a6547334435376a4b426b523469484a6b45222c227061796d656e745f616d6f756e74223a353139362c2273746172745f65706f6368223a313737353534393134302c2274797065223a312c2275726c223a2268747470733a2f2f7777772e6461736863656e7472616c2e6f72672f702f4443475f4f7065726174696f6e735f4d61795f4a756c795f32303236227d",
+  "dataHex": "7b22...",
   "endEpoch": 1785851060,
   "startEpoch": 1775549140,
   "name": "ProposalExample",
-  "paymentAddress": "XgNfgrEB9n6uCY9Pi1hb2foimxPdtiZ4Z2",
+  "paymentAddress": "GTfKEQALC6S7hZ4HhRrbLsFJCiam1H75mV",
   "paymentAmount": 5196,
   "type": 1,
-  "url": "https://gobyte.example/p/...",
+  "url": "https://example.org/proposal",
   "hash": "8e64a3f572ee7151f9c5b7cda5d51979e52e35936ff61a78f50b0dfe9e0e150d",
   "collateralHash": "ac0edf63982a8ccb8ddae45e70d78fab81c0cada02385564d7f9789e76260185",
   "objectType": "Proposal",
@@ -2076,6 +2168,14 @@ Returns a single governance proposal by its hash, fetched directly via `gobject 
       "outcome": "no",
       "signal": "funding"
     }
+  ],
+  "payouts": [
+    {
+      "height": 2131184,
+      "timestamp": "2026-05-01T00:00:00.000Z",
+      "amount": 5196,
+      "txid": "d3b5e540f6c7404eb725763bc301ea2d7a5ca4edd724bf3cb533c494614a1f75"
+    }
   ]
 }
 ```
@@ -2099,6 +2199,17 @@ Each vote carries a **signal** (which question it answers) and an **outcome** (`
 | `endorsedResult` | `endorsed` | Watchdog/sentinel **endorsement** signal. Effectively unused on modern networks (near-always zeros).                                                                              |
 
 Each block is a [VoteResult Object](#voteresult-object): `{ absoluteYesCount (= yesCount − noCount), yesCount, noCount, abstainCount }`.
+
+`payouts` lists the proposal's already-made superblock payouts, oldest first. A payout is a coinbase output on a superblock paying the proposal's `paymentAddress` exactly its `paymentAmount` after the proposal was created. Core prunes the trigger that pairs each payment with its proposal hash, so the API reconstructs the match from the payment address, amount and creation time.
+
+| Field       | Type   | Description                                       |
+|-------------|--------|---------------------------------------------------|
+| `height`    | number | Superblock height                                 |
+| `timestamp` | string | Block timestamp (ISO 8601)                        |
+| `amount`    | number | Paid amount in GBX                               |
+| `txid`      | string | Hash of the coinbase transaction                  |
+
+Non-proposal objects and proposals without a payment address, amount or creation time get an empty array. The field is present only on the single-proposal endpoint.
 
 **Path Parameters**
 
@@ -2169,6 +2280,50 @@ A vote falls in a bucket when `from < vote_time <= to`. `timestamp` is the bucke
 
 ---
 
+### POST /governance/proposal/:hash/vote
+
+Relays a **pre-signed funding vote** to the GoByte network. No private key reaches the API: the caller signs the vote with the masternode's voting key (`keyIdVoting`) and submits only the base64 signature. The API calls GoByte Core `voteraw`, which verifies the signature against the masternode's registered voting key before relaying.
+
+Only `funding` votes on proposals are relayed — the only signal signed by the voting key. `valid` / `delete` / `endorsed` votes are signed with the operator BLS key and are not relayed by this endpoint.
+
+The caller supplies the masternode collateral outpoint directly (`collateralTxId` + `collateralIndex`), so no masternode lookup is needed. It is the same `txid-vout` shown on the masternode page.
+
+**Path Parameters**
+
+| Parameter | Type   | Constraints                            | Description            |
+|-----------|--------|----------------------------------------|------------------------|
+| `hash`    | string | 64-char hex (`[A-Za-z0-9]`, length 64) | Governance object hash |
+
+**Body**
+
+| Field             | Type    | Description                                                        |
+|-------------------|---------|--------------------------------------------------------------------|
+| `collateralTxId`  | string  | Collateral transaction hash of the voting masternode               |
+| `collateralIndex` | integer | Collateral output index                                            |
+| `outcome`         | string  | `"yes"`, `"no"` or `"abstain"`                                     |
+| `time`            | integer | Unix timestamp (seconds) the vote was signed for                    |
+| `signature`       | string  | 65-byte compact ECDSA signature by the masternode voting key, base64 |
+
+**Signing the vote.** The signed message is:
+
+```
+<collateralTxid>-<collateralIndex>|<proposalHash>|1|<outcomeCode>|<time>
+```
+
+`1` is the funding signal; `<outcomeCode>` is `1` for yes, `2` for no and `3` for abstain. On **mainnet**, sign it with GoByte message signing (the message prefix is `DarkCoin Signed Message:\n`). On **testnet**, sign `SHA256d` of the vote serialization instead: outpoint, parent hash, outcome (`int32` LE), signal (`int32` LE), time (`int64` LE). Both produce a 65-byte compact signature; send it base64-encoded.
+
+**Response `200`**
+
+```json
+{ "result": "Voted successfully" }
+```
+
+**Response `400`** — malformed body, or Core rejected the vote (invalid signature, unknown proposal, unknown masternode, or a vote change inside Core's one-hour per-masternode window).
+
+**Response `503`** — the API's GoByte Core node is unavailable.
+
+---
+
 ### GET /governance/proposals
 
 Returns a list of governance proposals from GoByte Core RPC.
@@ -2190,10 +2345,10 @@ Returns a list of governance proposals from GoByte Core RPC.
     "endEpoch": 1776307317,
     "startEpoch": 1773258297,
     "name": "proposal-name",
-    "paymentAddress": "XgNfgrEB9n6uCY9Pi1hb2foimxPdtiZ4Z2",
+    "paymentAddress": "GTfKEQALC6S7hZ4HhRrbLsFJCiam1H75mV",
     "paymentAmount": 250,
     "type": 1,
-    "url": "https://gobyte.example/p/proposal-name",
+    "url": "https://example.org/proposal-name",
     "hash": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
     "collateralHash": "1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef",
     "objectType": "Proposal",
@@ -2240,6 +2395,7 @@ Returns a list of governance proposals from GoByte Core RPC.
 | `fundingResult`     | VoteResult   | Vote tally on the **funding** signal — whether the proposal should be paid from the superblock budget. Decisive tally for proposals; only populated on the single-proposal endpoint (`null` on the list) |
 | `deleteResult`      | VoteResult   | Vote tally on the **delete** signal — whether masternodes want the object removed from the governance list                |
 | `endorsedResult`    | VoteResult   | Vote tally on the **endorsed** signal — watchdog/sentinel endorsement. Effectively unused on modern networks              |
+| `payouts`           | array        | Superblock payouts already made to this proposal. Only present on the single-proposal endpoint (omitted from the list) |
 
 The proposal-specific fields (`endEpoch`, `startEpoch`, `name`, `paymentAddress`, `paymentAmount`, `type`, `url`) are decoded from `dataHex` and are `null` for non-proposal objects (e.g. triggers).
 
@@ -2262,7 +2418,7 @@ Returns a time series of the address balance over a given time range, with one d
 
 | Parameter | Type   | Constraints                                | Description  |
 |-----------|--------|--------------------------------------------|--------------|
-| `address` | string | GoByte base58check address | GoByte address |
+| `address` | string | length 33–35, alphanumeric (`[0-9A-Za-z]`) | GoByte address |
 
 **Query Parameters**
 
@@ -2292,7 +2448,7 @@ When `intervals_count` is provided, each bucket spans `ceil((end - start) / inte
 | Field          | Type   | Description                                                                                                                            |
 |----------------|--------|----------------------------------------------------------------------------------------------------------------------------------------|
 | `timestamp`    | string | ISO 8601 start of the bucket                                                                                                           |
-| `data.balance` | string | Cumulative balance in satoshis at the end of the bucket (`received - spent`). Includes the initial balance from before `timestamp_start`. |
+| `data.balance` | string | Cumulative balance in duffs at the end of the bucket (`received - spent`). Includes the initial balance from before `timestamp_start`. |
 
 > Balance values are returned as strings to preserve precision for large numbers.
 
@@ -2332,7 +2488,7 @@ Returns a list of pending transactions.
         {
           "prevTxHash": "prevtxhash...",
           "vOutIndex": 0,
-          "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw",
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
           "amount": "100000",
           "sequence": null,
           "scriptSigASM": null
@@ -2343,7 +2499,7 @@ Returns a list of pending transactions.
           "value": "100000000",
           "number": 0,
           "scriptPubKeyASM": "OP_DUP OP_HASH160 ...",
-          "address": "XdAUmwtig27HBG6WfYyHAzP8n6XC9jESEw"
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"
         }
       ],
       "confirmations": null,
@@ -2437,7 +2593,7 @@ Returns treasury stats for the next superblock: the budget from GoByte Core RPC 
 | `remainingEnoughVotes` | number | `totalBudget - enoughVotesTotal` (negative when vote-passing proposals exceed budget)                                                                                           |
 | `remainingEnoughVotesAndFunds` | number | `totalBudget - enoughVotesAndFundsTotal` (budget left after funding the proposals that actually get paid)                                                            |
 | `requiredVotes`        | number | Net-yes-vote threshold for proposal approval (from `/masternodes/stats.requiredProposalVotes`)                                                                                  |
-| `votingDeadline`       | string | ISO 8601 timestamp after which new votes won't be reflected in the upcoming superblock's payouts. Computed as `nextSuperblockTime − superblockmaturitywindow × avgBlockTime`, where `avgBlockTime = cycleMs / superblockcycle`. |
+| `votingDeadline`       | string | ISO 8601 timestamp after which new votes won't be reflected in the upcoming superblock's payouts. Computed as `nextSuperblockTime − votingDeadlineBlocks × avgBlockTime`, where `avgBlockTime = cycleMs / superblockcycle`. `votingDeadlineBlocks` is 1662 (testnet: 24), as in Sentinel. |
 
 **Response `404`** — fewer than 2 superblocks have been indexed, so `nextSuperblockTime` cannot be computed
 
@@ -2526,8 +2682,8 @@ Returns blockchain metadata from GoByte Core RPC, enriched with throughput metri
 | `mempoolSize`            | number \| null | Number of pending (unconfirmed) transactions currently indexed (`block_height IS NULL`)                                      |
 | `nextSuperblockHeight`   | number \| null | Height of next superblock                                                                                                    |
 | `latestSuperblockHeight` | number \| null | Height of previous superblock (mined)                                                                                        |
-| `blockSubsidy`           | number \| null | Subsidy of the chain tip block in satoshis, from GoByte Core `getblockstats`                                                      |
-| `blockFees`              | number \| null | Fees of the chain tip block in satoshis, from GoByte Core `getblockstats`                                                         |
+| `blockSubsidy`           | number \| null | Subsidy of the chain tip block in duffs, from GoByte Core `getblockstats`                                                      |
+| `blockFees`              | number \| null | Fees of the chain tip block in duffs, from GoByte Core `getblockstats`                                                         |
 | `peakHashRate`           | string \| null | Highest daily average network hash rate in H/s                                                                               |
 | `peakHashRateTimestamp`  | string \| null | ISO 8601 day of `peakHashRate`                                                                                               |
 
@@ -2555,14 +2711,11 @@ Returns network statistics per bucket, built from the hourly rollup (hour resolu
       "hashRate": "176812",
       "difficulty": 0.005717102329551329,
       "transactionsPerSecond": 0.09,
-      "creditPoolBalance": 374435.11713304,
       "fees": 82209944,
       "feesPerBlock": 18877,
       "coinjoinAmount": 38848110377219,
       "masternodes": 318,
       "masternodesEnabled": 55,
-      "evonodes": 73,
-      "evonodesEnabled": 40,
       "peers": 128,
       "utxoCount": 973672,
       "utxoAmount": 2360275112255717
@@ -2577,17 +2730,14 @@ Returns network statistics per bucket, built from the hourly rollup (hour resolu
 | `data.hashRate`              | string \| null | Average network hash rate in H/s                                                      |
 | `data.difficulty`            | number \| null | Average block difficulty                                                              |
 | `data.transactionsPerSecond` | number \| null | Average transactions per second                                                       |
-| `data.creditPoolBalance`     | number \| null | Platform credit pool balance in GBX at the last block of the bucket                  |
-| `data.fees`                  | number         | Sum of transaction fees in satoshis                                                      |
-| `data.feesPerBlock`          | number \| null | Average fees per block in satoshis                                                       |
-| `data.coinjoinAmount`        | number         | Sum of CoinJoin transaction outputs in satoshis                                          |
-| `data.masternodes`           | number \| null | Registered regular masternodes, from the last snapshot in the bucket                  |
-| `data.masternodesEnabled`    | number \| null | Regular masternodes that are not PoSe-banned                                          |
-| `data.evonodes`              | number \| null | Registered Evo nodes                                                                  |
-| `data.evonodesEnabled`       | number \| null | Evo nodes that are not PoSe-banned                                                    |
+| `data.fees`                  | number         | Sum of transaction fees in duffs                                                      |
+| `data.feesPerBlock`          | number \| null | Average fees per block in duffs                                                       |
+| `data.coinjoinAmount`        | number         | Sum of CoinJoin transaction outputs in duffs                                          |
+| `data.masternodes`           | number \| null | Registered masternodes, from the last snapshot in the bucket                  |
+| `data.masternodesEnabled`    | number \| null | Masternodes that are not PoSe-banned                                          |
 | `data.peers`                 | number \| null | Reachable peers found by the crawler                                                  |
 | `data.utxoCount`             | number \| null | Unspent outputs, from GoByte Core `gettxoutsetinfo`                                     |
-| `data.utxoAmount`            | number \| null | Total of unspent outputs in satoshis                                                     |
+| `data.utxoAmount`            | number \| null | Total of unspent outputs in duffs                                                     |
 
 > Snapshot fields are `null` for buckets without a snapshot. Masternode history is backfilled per day from GoByte Core; peers and UTXO start when the indexer first takes a snapshot.
 

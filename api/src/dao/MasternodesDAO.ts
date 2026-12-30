@@ -3,6 +3,7 @@ import Masternode from '../models/Masternode';
 import PaginatedResultSet from '../models/PaginatedResultSet';
 import GeoIPService, {GeoIpInfo} from "../services/GeoIPService";
 import MasternodeStats, {MasternodeStatsRow} from "../models/MasternodeStats";
+import {GEOIP_LOOKUP_YIELD_EVERY} from "../constants";
 
 export interface MasternodeKeysFilter {
   ownerAddresses?: string[];
@@ -19,6 +20,33 @@ export default class MasternodesDAO {
     this.knex = knex;
     this.geoIPService = geoIPService;
   }
+
+  // A country filter runs one synchronous GeoIP lookup per masternode. Yield
+  // periodically so scanning the whole set cannot stall every other endpoint.
+  private proTxHashesInCountry = async (
+    ipRows: { pro_tx_hash: string; address: string }[],
+    country: string,
+  ): Promise<string[]> => {
+    const matches: string[] = [];
+    let sinceYield = 0;
+
+    for (const row of ipRows) {
+      if (row.address !== '[::]:0') {
+        const [ip] = row.address.split(':');
+
+        if (this.geoIPService.lookup(ip)?.countryCode === country) {
+          matches.push(row.pro_tx_hash);
+        }
+      }
+
+      if (++sinceYield >= GEOIP_LOOKUP_YIELD_EVERY) {
+        sinceYield = 0;
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+    }
+
+    return matches;
+  };
 
   getMasternodes = async (
     page: number | undefined,
@@ -41,23 +69,16 @@ export default class MasternodesDAO {
     if (country != null) {
       const ipRows = await this.knex('masternodes').select('pro_tx_hash', 'address');
 
-      proTxHashFilter = ipRows
-        .filter(row => row.address !== '[::]:0')
-        .filter(row => {
-          const [ip] = row.address.split(':');
-
-          return this.geoIPService.lookup(ip)?.countryCode === country;
-        })
-        .map(row => row.pro_tx_hash);
+      proTxHashFilter = await this.proTxHashesInCountry(ipRows, country);
 
       if (proTxHashFilter.length === 0) {
         return new PaginatedResultSet([], effectivePage, effectiveLimit, 0);
       }
     }
 
-    const rows = await this.knex('masternodes')
+    const pageQuery = this.knex('masternodes')
       .select(
-        'pro_tx_hash',
+        'masternodes.pro_tx_hash',
         'address',
         'payee',
         'status',
@@ -80,17 +101,25 @@ export default class MasternodesDAO {
         if (type != null) builder.whereRaw('LOWER(type) = ?', [type.toLowerCase()]);
         if (lastPaidBefore != null) builder.where('last_paid_time', '>', lastPaidBefore);
         if (hasPenalty != null) builder.where('pos_penalty_score', hasPenalty ? '>' : '=', 0);
-        if (proTxHashFilter != null) builder.whereIn('pro_tx_hash', proTxHashFilter);
+        if (proTxHashFilter != null) builder.whereIn('masternodes.pro_tx_hash', proTxHashFilter);
 
         const keyFilters = [
-          ['owner_address', keys.ownerAddresses],
           ['voting_address', keys.votingAddresses],
           ['collateral_address', keys.collateralAddresses],
           ['pub_key_operator', keys.pubKeyOperators],
         ].filter((filter): filter is [string, string[]] => filter[1] != null);
 
-        if (keyFilters.length > 0) {
+        const ownerAddresses = keys.ownerAddresses;
+
+        if (ownerAddresses != null || keyFilters.length > 0) {
           builder.where((inner) => {
+            if (ownerAddresses != null) {
+              inner.orWhereRaw(
+                "string_to_array(REPLACE(masternodes.owner_address, ' ', ''), ',') && ?::text[]",
+                [ownerAddresses],
+              );
+            }
+
             keyFilters.forEach(([column, values]) => inner.orWhereIn(column, values));
           });
         }
@@ -99,6 +128,22 @@ export default class MasternodesDAO {
       .modify((builder) => {
         if (limit!=null || page!=null) builder.limit(effectiveLimit).offset(fromRank);
       });
+
+    const rows = await this.knex
+      .from(pageQuery.as('masternodes'))
+      .select('masternodes.*')
+      .select(this.knex.raw(
+        `COALESCE((
+           SELECT json_agg(json_build_object(
+             'ownerAddress', owner_address,
+             'amountDuffs', amount_duffs,
+             'refundAddress', refund_address,
+             'rewardAddress', reward_address
+           ))
+           FROM masternode_shares
+           WHERE masternode_shares.pro_tx_hash = masternodes.pro_tx_hash
+         ), '[]'::json) as shares`
+      ));
 
     const [row] = rows;
 

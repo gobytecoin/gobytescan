@@ -3,8 +3,9 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
+import { apiPath } from "./src/server/api-path";
 
 const publicHtmlCacheHeaders = {
   "Cache-Control": "public, max-age=0, must-revalidate",
@@ -30,22 +31,42 @@ const publicHtmlRouteRules = Object.fromEntries(
   ].map((route) => [route, { headers: publicHtmlCacheHeaders }]),
 );
 
-export default defineConfig(({ command }) => ({
-  define: {
-    "process.env.GOBYTESCAN_API_URL": JSON.stringify(
-      process.env.GOBYTESCAN_API_URL,
-    ),
-    "process.env.NETWORK": JSON.stringify(process.env.NETWORK),
-  },
-  plugins: [
-    ...(command === "serve" ? [devtools()] : []),
-    nitro({
-      rollupConfig: { external: [/^@sentry\//] },
-      routeRules: publicHtmlRouteRules,
-    }),
-    tsconfigPaths({ projects: ["./tsconfig.json"] }),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
-  ],
-}));
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const apiUrl = (
+    process.env.GOBYTESCAN_API_URL ??
+    env.GOBYTESCAN_API_URL ??
+    "http://localhost:3005"
+  ).replace(/\/+$/, "");
+  return {
+    define: {
+      "process.env.GOBYTESCAN_API_URL": JSON.stringify(apiUrl),
+      "process.env.NETWORK": JSON.stringify(process.env.NETWORK ?? env.NETWORK),
+    },
+    plugins: [
+      ...(command === "serve" ? [devtools()] : []),
+      nitro({
+        rollupConfig: { external: [/^@sentry\//] },
+        routeRules: publicHtmlRouteRules,
+        runtimeConfig: { apiUrl },
+        handlers: [
+          {
+            route: "/**",
+            middleware: true,
+            handler: "./src/server/api-proxy.ts",
+          },
+        ],
+        vercel: {
+          config: {
+            version: 3,
+            routes: [{ src: apiPath.source, dest: `${apiUrl}/$1` }],
+          },
+        },
+      }),
+      tsconfigPaths({ projects: ["./tsconfig.json"] }),
+      tailwindcss(),
+      tanstackStart(),
+      viteReact(),
+    ],
+  };
+});

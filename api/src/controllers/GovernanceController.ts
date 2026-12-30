@@ -11,13 +11,16 @@ import {Cache} from "../cache";
 import {calculateInterval} from "../utils";
 import {NETWORK, VOTING_DEADLINE_BLOCKS_BEFORE_SB} from "../constants";
 import Intervals from "../enums/Intervals";
+import {GovernanceVoteBody} from "./types";
 
 export default class GovernanceController {
   governanceDAO: GovernanceDAO
   masternodesDAO: MasternodesDAO
   blocksDAO: BlocksDAO
+  dashCoreRPC: DashCoreRPC
 
   constructor(knex: Knex, redis: Redis, dashCoreRPC: DashCoreRPC, geoIPService: GeoIPService, cache: Cache) {
+    this.dashCoreRPC = dashCoreRPC
     this.masternodesDAO = new MasternodesDAO(knex, geoIPService)
     this.governanceDAO = new GovernanceDAO(knex, redis, dashCoreRPC, this.masternodesDAO, cache)
     this.blocksDAO = new BlocksDAO(knex)
@@ -29,6 +32,25 @@ export default class GovernanceController {
     const votes = await this.governanceDAO.getMasternodeVotes(proTxHash)
 
     return response.send(votes)
+  }
+
+  castVote = async (
+    request: FastifyRequest<{ Params: { hash: string }, Body: GovernanceVoteBody }>,
+    response: FastifyReply,
+  ): Promise<void> => {
+    const {hash} = request.params
+    const {collateralTxId, collateralIndex, outcome, time, signature} = request.body
+
+    const result = await this.dashCoreRPC.voteraw(
+      collateralTxId,
+      collateralIndex,
+      hash,
+      outcome,
+      time,
+      signature,
+    )
+
+    return response.send({result})
   }
 
   getProposalVoteSeries = async (
@@ -132,8 +154,7 @@ export default class GovernanceController {
     const nextSuperblockTimeSec = Math.floor(nextSuperblockTimeMs / 1000)
 
     const avgBlockMs = cycleMs / governanceInfo.superblockcycle
-    // GoByte has no superblockmaturitywindow RPC field; use its voting deadline cutoff.
-    const votingDeadlineBlocks = VOTING_DEADLINE_BLOCKS_BEFORE_SB[NETWORK] ?? 1728
+    const votingDeadlineBlocks = VOTING_DEADLINE_BLOCKS_BEFORE_SB[NETWORK]
     const votingDeadline = new Date(nextSuperblockTimeMs - votingDeadlineBlocks * avgBlockMs)
 
     const proposals = allProposals.filter(p =>

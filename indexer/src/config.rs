@@ -1,3 +1,4 @@
+use std::net::{SocketAddr, ToSocketAddrs};
 use dashcore::Network;
 use std::env;
 
@@ -16,6 +17,7 @@ pub struct Config {
     pub redis_url: String,
     pub poll_interval_secs: u64,
     pub mempool_sync_interval_secs: u64,
+    pub analyze_interval_secs: u64,
     pub catch_up_batch_size: usize,
     pub p2p_batch_size: usize,
     pub address_balances_refresh_blocks: u64,
@@ -35,7 +37,42 @@ pub fn superblock_interval(network: Network) -> i64 {
     }
 }
 
+/// `nSuperblockStartBlock`: no superblock exists below this height.
+pub fn superblock_start_height(network: Network) -> i64 {
+    match network {
+        Network::Mainnet => 162592,
+        Network::Testnet | Network::Devnet => 4200,
+        Network::Regtest => 1500,
+    }
+}
+
+/// `DIP0008Height`: ChainLocks can't cover blocks below this height.
+pub fn chainlock_activation_height(network: Network) -> i64 {
+    match network {
+        Network::Mainnet => 798336,
+        Network::Testnet => 700,
+        Network::Devnet => 2,
+        Network::Regtest => 432,
+    }
+}
+
+fn resolve(host: &str, port: u16) -> std::io::Result<SocketAddr> {
+    let addrs: Vec<SocketAddr> = (host, port).to_socket_addrs()?.collect();
+    addrs
+        .iter()
+        .find(|addr| addr.is_ipv4())
+        .or(addrs.first())
+        .copied()
+        .ok_or_else(|| std::io::Error::other(format!("{host} has no address")))
+}
+
 impl Config {
+    /// Address of the node's P2P port. `CORE_P2P_HOST` may be a name, such as
+    /// a Docker Compose service; IPv4 is preferred if it has both.
+    pub fn p2p_addr(&self) -> std::io::Result<SocketAddr> {
+        resolve(&self.p2p_host, self.p2p_port)
+    }
+
     pub fn from_env() -> Self {
         Self {
             rpc_host: env::var("CORE_RPC_HOST").expect("CORE_RPC_HOST must be set"),
@@ -66,8 +103,13 @@ impl Config {
                 .unwrap_or_else(|_| "10".to_string())
                 .parse()
                 .expect("RPC_MEMPOOL_SYNC_INTERVAL_SECS must be a number"),
+            analyze_interval_secs: env::var("ANALYZE_INTERVAL_SECS")
+                .unwrap_or_else(|_| "300".to_string())
+                .parse()
+                .expect("ANALYZE_INTERVAL_SECS must be a number"),
+            // GoByte blocks are small, so committing dominates in smaller batches.
             catch_up_batch_size: env::var("CATCH_UP_BATCH_SIZE")
-                .unwrap_or_else(|_| "128".to_string())
+                .unwrap_or_else(|_| "2000".to_string())
                 .parse()
                 .expect("CATCH_UP_BATCH_SIZE must be a number"),
             p2p_batch_size: env::var("P2P_BATCH_SIZE")
@@ -136,5 +178,18 @@ impl Config {
             }
         }
         cfg
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_names_and_addresses() {
+        assert_eq!(resolve("172.19.0.2", 12455).unwrap().to_string(), "172.19.0.2:12455");
+        assert_eq!(resolve("::1", 12455).unwrap().to_string(), "[::1]:12455");
+        assert!(resolve("localhost", 12455).unwrap().ip().is_loopback());
+        assert!(resolve("", 12455).is_err());
     }
 }

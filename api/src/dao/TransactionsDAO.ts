@@ -1,7 +1,6 @@
 import {Knex} from 'knex';
 import Transaction from '../models/Transaction';
 import TransactionStats from '../models/TransactionStats';
-import AssetStats from '../models/AssetStats';
 import PaginatedResultSet from '../models/PaginatedResultSet';
 import SeriesData from '../models/SeriesData';
 import {TransactionType} from "../enums/TransactionType";
@@ -642,10 +641,21 @@ export default class TransactionsDAO {
   getMasternodeTransactions = async (proTxHash: string, page: number, limit: number, order: string): Promise<PaginatedResultSet<Transaction>> => {
     const fromRank = (page - 1) * limit;
 
+    // Shared masternodes keep each participant's refund/reward addresses in
+    // masternode_shares and comma-separated payee/owner address lists in masternodes.
+    const masternodeAddresses = this.knex('masternodes')
+      .where('pro_tx_hash', proTxHash)
+      .select(this.knex.raw(
+        "unnest(ARRAY[voting_address, collateral_address] || string_to_array(REPLACE(COALESCE(payee, ''), ' ', ''), ',') || string_to_array(REPLACE(COALESCE(owner_address, ''), ' ', ''), ','))",
+      ))
+      .union(
+        this.knex('masternode_shares')
+          .where('pro_tx_hash', proTxHash)
+          .select(this.knex.raw('unnest(ARRAY[owner_address, refund_address, reward_address])')),
+      );
+
     const masternodeAddressIdsCTE = this.knex('addresses')
-      .whereIn('addresses.address', this.knex('masternodes')
-        .where('pro_tx_hash', proTxHash)
-        .select(this.knex.raw('unnest(ARRAY[payee, owner_address, voting_address, collateral_address])')))
+      .whereIn('addresses.address', masternodeAddresses)
       .select('addresses.id');
 
     // Ranging address_transactions by (address_id, block_height DESC) gives the
@@ -660,7 +670,7 @@ export default class TransactionsDAO {
       .limit(limit)
       .offset(fromRank);
 
-    // One transaction can touch several of the masternode's four addresses, so
+    // One transaction can touch several of the masternode's addresses, so
     // summing per-address counters overstates the total. Count distinct.
     const countSubquery = this.knex('address_transactions')
       .whereIn('address_id', this.knex('masternode_address_ids').select('id'))
@@ -719,11 +729,6 @@ export default class TransactionsDAO {
     const [row] = rows;
 
     return new PaginatedResultSet(rows.map(Transaction.fromRow), page, limit, row?.total_count ?? -1);
-  }
-
-  // GoByte 0.16 has no Evolution Platform asset lock/unlock transaction types.
-  getAssetLockStats = async (_start: Date, _end: Date): Promise<AssetStats> => {
-    return AssetStats.fromRow({});
   }
 
   // Whole hours come from chain_stats_hourly (V32); the partial hours at each

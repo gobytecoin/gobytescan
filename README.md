@@ -1,12 +1,12 @@
-# Dashscan
+# GoByteScan
 
-A block explorer for the Dash network. Dashscan indexes the Dash blockchain into a PostgreSQL database and exposes it through a REST API and a web frontend.
+A block explorer for the GoByte network. GoByteScan indexes the GoByte blockchain into a PostgreSQL database and exposes it through a REST API and a web frontend.
 
 ## Architecture
 
 | Component | Stack | Purpose |
 |-----------|-------|---------|
-| `indexer/` | Rust (Tokio, tokio-postgres) | Syncs blocks from Dash Core via JSON-RPC and ZMQ |
+| `indexer/` | Rust (Tokio, tokio-postgres) | Syncs blocks from GoByte Core via JSON-RPC and ZMQ |
 | `api/` | TypeScript (Fastify, Knex) | REST API backed by PostgreSQL |
 | `frontend/` | React (TanStack Router/Query, Tailwind) | Web UI |
 
@@ -28,19 +28,35 @@ For a Docker Compose deployment, only Docker is needed — skip to
 To run the components directly:
 
 - Rust (2024 edition)
-- Node.js 18+
+- Node.js 24 LTS and npm 11 for the frontend; Yarn Classic for the API
 - PostgreSQL 14+
-- A running Dash Core node with RPC and ZMQ enabled
+- A running GoByte Core node with RPC and ZMQ enabled
 
 ## Setup
+
+For frontend-only development, you do not need the local backend stack:
+
+```bash
+cd frontend
+nvm install
+nvm use
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+The `nvm` commands are optional if Node 24 is already active. The example uses
+the public testnet API. See [frontend setup](frontend/README.md) for configuration,
+checks, alternate ports, and production startup. The following steps are for
+running the full backend stack.
 
 ### 1. Database
 
 Create a PostgreSQL database:
 
 ```sql
-CREATE USER dashscan WITH PASSWORD 'dashscan';
-CREATE DATABASE dashscan OWNER dashscan;
+CREATE USER gobytescan WITH PASSWORD 'gobytescan';
+CREATE DATABASE gobytescan OWNER gobytescan;
 ```
 
 Migrations (Refinery) are applied by the indexer's `migrate` subcommand, which
@@ -56,9 +72,10 @@ which the `indexer` and `api` services wait on before starting.
 
 ### 2. Indexer
 
+Configure `indexer/.env` with your local database and GoByte Core settings first.
+
 ```bash
 cd indexer
-cp .env.example .env   # edit with your values
 cargo run --release
 ```
 
@@ -67,10 +84,10 @@ cargo run --release
 | Variable | Description |
 |----------|-------------|
 | `DATABASE_URL` | PostgreSQL connection string |
-| `CORE_RPC_HOST` / `CORE_RPC_PORT` | Dash Core RPC address |
-| `CORE_RPC_USER` / `CORE_RPC_PASSWORD` | Dash Core RPC credentials |
+| `CORE_RPC_HOST` / `CORE_RPC_PORT` | GoByte Core RPC address |
+| `CORE_RPC_USER` / `CORE_RPC_PASSWORD` | GoByte Core RPC credentials |
 | `CORE_ZMQ_URL` | ZMQ endpoint for new-block notifications |
-| `CORE_P2P_HOST` / `CORE_P2P_PORT` | Dash Core P2P address (block catch-up + peer crawler seed) |
+| `CORE_P2P_HOST` / `CORE_P2P_PORT` | GoByte Core P2P address (block catch-up + peer crawler seed) |
 | `REDIS_URL` | Redis connection string (governance + peer caches) |
 | `NETWORK` | `mainnet` or `testnet` |
 | `START_HEIGHT` | Block height to begin indexing from |
@@ -82,11 +99,13 @@ cargo run --release
 
 ### 3. API
 
+Configure `api/.env` with your local database, Redis and GoByte Core settings first.
+The API still uses its existing Yarn lockfile; the npm migration is frontend-only.
+
 ```bash
 cd api
-npm install
-cp .env.example .env   # edit with your values
-npm start
+yarn install --frozen-lockfile
+yarn start
 ```
 
 `.env` variables: `DATABASE_URL`, `CORE_RPC_*`, `CORE_ZMQ_URL`, `NETWORK`.
@@ -95,9 +114,13 @@ npm start
 
 ```bash
 cd frontend
-npm install
+npm ci
+cp .env.example .env.local
 npm run dev        # development (port 3000)
-npm run build      # production build
+npm run typecheck  # TypeScript checks after dev/build generates routes
+npm run build      # production build followed by TypeScript checks
+npm run verify     # lint, production build, types and tests
+npm start          # serve the production build
 ```
 
 ## Deploying with Docker Compose
@@ -147,8 +170,8 @@ Image names are derived from the CI naming and can be overridden:
 | Variable | Default | Resulting reference |
 |----------|---------|---------------------|
 | `VERSION` | `nightly` | tag — a git tag (`0.4.8`) or `nightly` from develop merges |
-| `REGISTRY` | `ghcr.io` | `ghcr.io/pshenmic/dashscan-api:0.4.8` |
-| `IMAGE_PREFIX` | `pshenmic/dashscan` | `ghcr.io/pshenmic/dashscan-indexer:0.4.8` |
+| `REGISTRY` | `ghcr.io` | `ghcr.io/gobytecoin/gobytescan-api:0.4.8` |
+| `IMAGE_PREFIX` | `gobytecoin/gobytescan` | `ghcr.io/gobytecoin/gobytescan-indexer:0.4.8` |
 
 `migrate` intentionally uses the **same image and tag as the indexer**, so the
 schema always matches the binary that runs against it.
@@ -161,7 +184,7 @@ Two caveats:
   publish workflow.
 - **CI does not publish a frontend image** — `publish.yml` has jobs for api and
   indexer only. The frontend is built locally from `frontend/Dockerfile`, which
-  is also why `VERSION` doesn't apply to it. Because `DASHSCAN_API_URL` is baked
+  is also why `VERSION` doesn't apply to it. Because `GOBYTESCAN_API_URL` is baked
   into the bundle at build time, a published frontend image would have to be
   built per environment rather than pulled by version.
 
@@ -175,12 +198,12 @@ Two caveats:
 | `haproxy` | always | Load balances the api replicas; publishes `API_PORT` |
 | `postgres` | `local-db` | |
 | `redis` | `local-redis` | |
-| `dashd` | `local-dashcore` | Dash Core node; mainnet needs ~40GB disk |
+| `gobyted` | `local-gobytecore` | GoByte Core node; mainnet needs ~5GB disk |
 | `frontend` | `local-frontend` | Publishes `FRONTEND_PORT` |
 
 Infrastructure is opt-in via profiles, so the same file serves both a
 self-contained dev box and a production host that uses managed Postgres/Redis
-and an existing Dash Core node.
+and an existing GoByte Core node.
 
 Set profiles once in `.env` rather than passing flags every time:
 
@@ -189,7 +212,7 @@ Set profiles once in `.env` rather than passing flags every time:
 # COMPOSE_PROFILES=
 
 # Everything local
-COMPOSE_PROFILES=local-db,local-redis,local-dashcore,local-frontend
+COMPOSE_PROFILES=local-db,local-redis,local-gobytecore,local-frontend
 ```
 
 Anything omitted must be reachable at the URL you configure — `DATABASE_URL`,
@@ -209,15 +232,15 @@ required and fail fast if missing; `.env.example` documents every value.
 | `DATABASE_URL` | Required. Host `postgres` with the `local-db` profile |
 | `REDIS_URL` | Required. Host `redis` with the `local-redis` profile |
 | `NETWORK` | `mainnet` or `testnet` |
-| `CORE_RPC_*`, `CORE_ZMQ_URL`, `CORE_P2P_*` | Dash Core connection |
-| `CORE_CHAIN` | `local-dashcore` only — `main`/`test`/`regtest`; must agree with `NETWORK` |
+| `CORE_RPC_*`, `CORE_ZMQ_URL`, `CORE_P2P_*` | GoByte Core connection |
+| `CORE_CHAIN` | `local-gobytecore` only — `main` or `test`; must agree with `NETWORK` |
 | `POSTGRES_USER` / `_PASSWORD` / `_DB` | `local-db` only; must agree with `DATABASE_URL` |
 | `API_PORT` | Host port published by haproxy (default `3005`) |
 | `API_REPLICAS` | Number of api containers (default `4`) |
 | `FRONTEND_PORT` | Host port for the frontend (default `3000`) |
-| `DASHSCAN_API_URL` | **Build-time.** See below |
+| `GOBYTESCAN_API_URL` | **Build-time.** See below |
 
-`DASHSCAN_API_URL` is inlined into the frontend bundle at build time, so it must
+`GOBYTESCAN_API_URL` is inlined into the frontend bundle at build time, so it must
 be the URL a **browser** can reach — not an in-network name like
 `http://api:3005`. Changing it requires a rebuild, not just a restart:
 
@@ -225,9 +248,9 @@ be the URL a **browser** can reach — not an in-network name like
 docker compose build frontend && docker compose up -d frontend
 ```
 
-### Using the bundled Dash Core node
+### Using the bundled GoByte Core node
 
-The `local-dashcore` profile runs `dashpay/dashd`. Its RPC port is deliberately
+The `local-gobytecore` profile runs `the GoByte Core image`. Its RPC port is deliberately
 not published to the host (`-rpcallowip` is open, so it stays on the compose
 network); only the P2P port is. Initial mainnet sync takes a long time and the
 API returns `503 {"status":"syncing"}` until the indexer catches up.
@@ -272,6 +295,17 @@ no-op once the schema is current. To run it by hand:
 docker compose run --rm migrate
 ```
 
+V45 replaces the UTXO address index. The default migration blocks writes to
+`utxo` during the build. For an indexer that must keep syncing, follow the
+concurrent build and drop instructions in
+[V45](indexer/migrations/V45__utxo_address_covering_index.sql) before running
+`migrate`.
+
+If Refinery reports a checksum mismatch on V42, check which migration file
+the database used. Commit `f1344ee` changed comments in V42. Databases with
+checksum `10215940126708102639` need the V42 file from `389bc34` in their
+migration directory. Keep the remaining migrations current.
+
 ### Operations
 
 ```bash
@@ -282,7 +316,7 @@ docker compose down                    # stop, keep data
 docker compose down -v                 # stop and DELETE all volumes
 ```
 
-`down -v` destroys the Postgres, Redis and Dash Core volumes, including the
+`down -v` destroys the Postgres, Redis and GoByte Core volumes, including the
 indexed chain.
 
 ### Before exposing this publicly

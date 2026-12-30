@@ -8,11 +8,11 @@ use crate::utils::script::ScriptUtils;
 
 pub fn convert_block(
     raw: &dashcore::block::Block,
+    hash: &str,
     height: i64,
     network: Network,
 ) -> Block {
     let header = &raw.header;
-    let hash_str = gobyte::block_hash(header).to_string();
     let prev = header.prev_blockhash.to_string();
     let prev_hash = if prev.chars().all(|c| c == '0') {
         None
@@ -29,7 +29,7 @@ pub fn convert_block(
         .collect();
 
     Block {
-        hash: hash_str,
+        hash: hash.to_string(),
         height,
         time: header.time as i64,
         version: header.version.to_consensus(),
@@ -85,18 +85,14 @@ pub fn convert_transaction(
         .iter()
         .enumerate()
         .map(|(n, output)| {
-            let is_standard = output.script_pubkey.is_p2pkh() || output.script_pubkey.is_p2sh();
-
-            let address = if is_standard {
-                gobyte::address_from_script(&output.script_pubkey, network)
-            } else {
-                None
-            };
+            let address = gobyte::address_from_script(&output.script_pubkey, network);
 
             let script_type = if output.script_pubkey.is_p2pkh() {
                 Some("pubkeyhash".to_string())
             } else if output.script_pubkey.is_p2sh() {
                 Some("scripthash".to_string())
+            } else if gobyte::p2pk_public_key(&output.script_pubkey).is_some() {
+                Some("pubkey".to_string())
             } else if output.script_pubkey.is_multisig() {
                 Some("multisig".to_string())
             } else if output.script_pubkey.is_op_return() {

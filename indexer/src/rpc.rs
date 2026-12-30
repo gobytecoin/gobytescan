@@ -30,6 +30,10 @@ struct RpcResponse {
     error: Option<DashRpcError>,
 }
 
+/// Retries wait 0.1 s, 0.2 s and so on, 5.5 s in all.
+const WORK_QUEUE_RETRIES: u32 = 10;
+const WORK_QUEUE_RETRY_DELAY: std::time::Duration = std::time::Duration::from_millis(100);
+
 #[derive(Deserialize, Debug)]
 struct DashRpcError {
     code: i64,
@@ -239,19 +243,33 @@ impl DashRpcClient {
             params,
         };
 
-        let response = self
-            .client
-            .post(format!("http://{}:{}", self.host, self.port))
-            .basic_auth(&self.user, Some(&self.password))
-            .json(&request)
-            .send()
-            .await
-            .map_err(|e| RpcError { code: 0, message: e.to_string()})?;
+        let mut attempt = 0;
+        let body = loop {
+            let body = self
+                .client
+                .post(format!("http://{}:{}", self.host, self.port))
+                .basic_auth(&self.user, Some(&self.password))
+                .json(&request)
+                .send()
+                .await
+                .map_err(|e| RpcError { code: 0, message: e.to_string()})?
+                .text()
+                .await
+                .map_err(|e| RpcError { code: 0, message: e.to_string()})?;
 
-        let rpc_response: RpcResponse = response
-            .json()
-            .await
-            .map_err(|e| RpcError { code: 0, message: e.to_string()})?;
+            // Core answers in plain text when more requests wait than
+            // -rpcworkqueue allows (16 by default).
+            if attempt == WORK_QUEUE_RETRIES || !body.starts_with("Work queue depth exceeded") {
+                break body;
+            }
+            attempt += 1;
+            tokio::time::sleep(WORK_QUEUE_RETRY_DELAY * attempt).await;
+        };
+
+        let rpc_response: RpcResponse = serde_json::from_str(&body).map_err(|e| RpcError {
+            code: 0,
+            message: format!("{e}: {}", body.chars().take(200).collect::<String>()),
+        })?;
 
         if let Some(err) = rpc_response.error {
             return Err(RpcError { code: err.code, message: err.message });
@@ -365,17 +383,40 @@ impl DashRpcClient {
             entries.push(entry);
         }
 
+        // GoByte Core 0.16 leaves `pospenaltyscore` out of the masternode list.
+        if map.values().any(|v| v.get("pospenaltyscore").is_none()) {
+            let scores: HashMap<String, i32> = self
+                .get_protx_list_at_tip()
+                .await?
+                .iter()
+                .filter_map(|mn| {
+                    let score = mn["state"]["PoSePenalty"].as_i64()?;
+                    Some((mn["proTxHash"].as_str()?.to_string(), score as i32))
+                })
+                .collect();
+            for entry in &mut entries {
+                if let Some(&score) = scores.get(&entry.pro_tx_hash) {
+                    entry.pospenaltyscore = score;
+                }
+            }
+        }
+
         Ok(entries)
     }
 
-    /// `gobject list all proposals` — returns a map of `governance_hash → object`.
+    /// `protx list registered true <height>` — the masternode list at a height.
     pub async fn get_protx_list(&self, height: i32) -> Result<Vec<Value>, RpcError> {
-        let result = self
-            .call(
-                "protx",
-                vec![Value::from("list"), Value::from("registered"), Value::from(true), Value::from(height)],
-            )
-            .await?;
+        self.call_protx_list(vec![Value::from(height)]).await
+    }
+
+    async fn get_protx_list_at_tip(&self) -> Result<Vec<Value>, RpcError> {
+        self.call_protx_list(vec![]).await
+    }
+
+    async fn call_protx_list(&self, height: Vec<Value>) -> Result<Vec<Value>, RpcError> {
+        let mut params = vec![Value::from("list"), Value::from("registered"), Value::from(true)];
+        params.extend(height);
+        let result = self.call("protx", params).await?;
 
         result
             .as_array()
@@ -387,6 +428,7 @@ impl DashRpcClient {
         self.call("gettxoutsetinfo", vec![]).await
     }
 
+    /// `gobject list all proposals` — returns a map of `governance_hash → object`.
     pub async fn get_governance_objects(&self) -> Result<HashMap<String, Value>, RpcError> {
         let result = self
             .call(
@@ -499,6 +541,16 @@ impl DashRpcClient {
         warn!(chain, blocks, "Connected to GoByte Core");
 
         Ok(())
+    }
+
+    /// Height of the best ChainLock, or `None` while the network has none:
+    /// `getbestchainlock` then fails with an internal error (-32603).
+    pub async fn get_best_chainlock_height(&self) -> Result<Option<i64>, RpcError> {
+        match self.call("getbestchainlock", vec![]).await {
+            Ok(result) => Ok(result.get("height").and_then(|h| h.as_i64())),
+            Err(e) if e.code == -32603 || e.code == -32601 => Ok(None),
+            Err(e) => Err(e),
+        }
     }
 
     pub async fn get_mnsync_status(&self) -> Result<MnSyncStatus, RpcError> {

@@ -123,6 +123,10 @@ impl Database {
             .await?;
 
         client
+            .execute("DELETE FROM special_transactions WHERE tx_id = ANY($1)", &[&evicted])
+            .await?;
+
+        client
             .execute("DELETE FROM transactions WHERE id = ANY($1)", &[&evicted])
             .await?;
 
@@ -224,28 +228,18 @@ impl Database {
         Ok(updated)
     }
 
-    /// Set `chain_locked = TRUE` for all confirmed transactions that aren't already locked.
-    pub async fn backfill_chain_locks(&self, client: &impl GenericClient) -> Result<u64, PoolError> {
-        let updated = client
-            .execute(
-                "UPDATE transactions SET chain_locked = TRUE \
-                 WHERE block_height IS NOT NULL AND chain_locked = FALSE",
-                &[],
-            )
-            .await?;
-        Ok(updated)
-    }
-
-    /// Set `chain_locked = TRUE` for all transactions at the given block height.
-    pub async fn set_chain_locked_for_block(
+    /// Set `chain_locked = TRUE` for the transactions in blocks `from..=to` that aren't already locked.
+    pub async fn set_chain_locked(
         &self,
         client: &impl GenericClient,
-        block_height: i32,
+        from: i64,
+        to: i64,
     ) -> Result<u64, PoolError> {
         let updated = client
             .execute(
-                "UPDATE transactions SET chain_locked = TRUE WHERE block_height = $1",
-                &[&block_height],
+                "UPDATE transactions SET chain_locked = TRUE \
+                 WHERE block_height BETWEEN $1 AND $2 AND chain_locked = FALSE",
+                &[&(from as i32), &(to as i32)],
             )
             .await?;
         Ok(updated)
@@ -260,6 +254,12 @@ impl Database {
         if records.is_empty() {
             return Ok(());
         }
+
+        // A pending special tx already has a row; overwrite it on confirmation.
+        let tx_ids: Vec<i32> = records.iter().map(|(tx_id, _, _)| *tx_id).collect();
+        client
+            .execute("DELETE FROM special_transactions WHERE tx_id = ANY($1)", &[&tx_ids])
+            .await?;
 
         for chunk in records.chunks(BATCH_SIZE) {
             let query = format!(

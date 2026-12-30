@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { SSERouteOptions } from '@fastify/sse';
 import BlocksController from './controllers/BlocksController';
 import TransactionsController from './controllers/TransactionsController';
 import AddressesController from './controllers/AddressesController';
@@ -24,9 +25,17 @@ interface RoutesOptions {
   xpubController: XpubController;
 }
 
+interface RouteDefinition {
+  path: string;
+  method: string;
+  handler: any;
+  schema?: any;
+  sse?: SSERouteOptions;
+}
+
 export default function Routes({ fastify, mainController, blocksController, transactionsController, addressesController, masternodesController, marketController, searchController, governanceController, peersController, xpubController }: RoutesOptions): void {
 
-  const routes = [
+  const routes: RouteDefinition[] = [
     {
       path: '/status',
       method: 'GET',
@@ -84,17 +93,17 @@ export default function Routes({ fastify, mainController, blocksController, tran
       },
     },
     {
-      path: '/transactions/stats',
-      method: 'get',
-      handler: transactionsController.getTransactionStats,
+      path: '/transaction/broadcast',
+      method: 'post',
+      handler: transactionsController.broadcastTransaction,
       schema: {
-        querystring: { $ref: 'timeInterval#' },
+        body: { $ref: 'transactionHex#' },
       },
     },
     {
-      path: '/transactions/assetlocks/stats',
+      path: '/transactions/stats',
       method: 'get',
-      handler: transactionsController.getAssetLockStats,
+      handler: transactionsController.getTransactionStats,
       schema: {
         querystring: { $ref: 'timeInterval#' },
       },
@@ -144,6 +153,21 @@ export default function Routes({ fastify, mainController, blocksController, tran
           properties: {
             hash: { $ref: 'hash#' },
           },
+        },
+      },
+    },
+    {
+      path: '/events/isdLock/:hash',
+      method: 'get',
+      handler: transactionsController.streamInstantLock,
+      sse: 'only',
+      schema: {
+        params: {
+          type: 'object',
+          properties: {
+            hash: { $ref: 'hash#' },
+          },
+          required: ['hash'],
         },
       },
     },
@@ -319,6 +343,21 @@ export default function Routes({ fastify, mainController, blocksController, tran
       },
     },
     {
+      path: '/governance/proposal/:hash/vote',
+      method: 'post',
+      handler: governanceController.castVote,
+      schema: {
+        params: {
+          type: 'object',
+          properties: {
+            hash: { $ref: 'hash#' },
+          },
+          required: ['hash'],
+        },
+        body: { $ref: 'governanceVoteBody#' },
+      },
+    },
+    {
       path: '/governance/proposal/:hash/votes/chart',
       method: 'get',
       handler: governanceController.getProposalVoteSeries,
@@ -400,6 +439,20 @@ export default function Routes({ fastify, mainController, blocksController, tran
       }
     },
     {
+      path: '/address/:address/payouts',
+      method: 'get',
+      handler: addressesController.getAddressPayouts,
+      schema: {
+        params: {
+          type: 'object',
+          properties: {
+            address: { $ref: 'address#' },
+          },
+        },
+        querystring: { $ref: 'paginationOptions#' },
+      }
+    },
+    {
       path: '/address/:address/balance/chart',
       method: 'get',
       handler: addressesController.getAddressBalanceSeries,
@@ -436,6 +489,14 @@ export default function Routes({ fastify, mainController, blocksController, tran
       }
     },
     {
+      path: '/addresses/payouts',
+      method: 'get',
+      handler: addressesController.getAddressesPayouts,
+      schema: {
+        querystring: { $ref: 'addressList#' },
+      }
+    },
+    {
       path: '/addresses/utxo',
       method: 'get',
       handler: addressesController.getAddressesUtxo,
@@ -464,7 +525,9 @@ export default function Routes({ fastify, mainController, blocksController, tran
       method: 'get',
       handler: addressesController.getAddressesActivity,
       schema: {
-        querystring: { $ref: 'timeInterval#' },
+        querystring: {
+          allOf: [{ $ref: 'timeInterval#' }, { $ref: 'paginationOptions#' }],
+        },
       }
     },
     {
@@ -548,7 +611,7 @@ export default function Routes({ fastify, mainController, blocksController, tran
   routes.forEach((route) =>
     (fastify as any)[route.method.toLowerCase()](
       route.path,
-      { schema: route.schema ?? null },
+      { schema: route.schema ?? null, sse: route.sse },
       route.handler,
     ),
   );

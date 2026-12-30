@@ -28,6 +28,16 @@ export interface ApiBlock {
   confirmations: number;
   nonce: number;
   superblock?: boolean | null;
+  fees?: number | null;
+}
+
+export interface ApiBlockReward {
+  height: number | null;
+  subsidy: number | null;
+  fees: number | null;
+  miner: number | null;
+  masternode: number | null;
+  treasury: number | null;
 }
 
 export interface ApiVIn {
@@ -40,6 +50,9 @@ export interface ApiVIn {
 }
 
 export interface ApiVOut {
+  spentTxId?: string | null;
+  spentIndex?: number | null;
+  spentHeight?: number | null;
   value: number;
   number: number;
   scriptPubKeyASM: string;
@@ -49,6 +62,11 @@ export interface ApiVOut {
 export interface ApiOutPoint {
   txId: string;
   vOut: number;
+}
+
+export interface ApiOutput {
+  satoshis: string;
+  script: string;
 }
 
 export interface ApiQfCommit {
@@ -69,13 +87,13 @@ export interface ApiProRegTxPayload {
   type: number;
   mode: number;
   collateralOutpoint: ApiOutPoint;
-  ipAddress: string;
-  port: number;
   keyIdOwner: string;
   keyIdVoting: string;
   pubKeyOperator: string;
   operatorReward: number;
   scriptPayout: string;
+  ipAddress: string;
+  port: number;
   inputsHash: string;
   payloadSig: string;
 }
@@ -126,6 +144,7 @@ export interface ApiQcTxPayload {
 }
 
 export type ApiExtraPayload =
+  | { raw: string }
   | ApiProRegTxPayload
   | ApiProUpServTxPayload
   | ApiProUpRegTxPayload
@@ -136,19 +155,19 @@ export type ApiExtraPayload =
 export interface ApiTransaction {
   hash: string;
   type: string | null;
-  blockHeight: number;
-  blockHash: string;
+  blockHeight: number | null;
+  blockHash: string | null;
   amount: string | null;
   version: number;
   vIn: ApiVIn[];
   vOut: ApiVOut[];
-  confirmations: number;
+  confirmations: number | null;
   instantLock: boolean | string | null;
   chainLocked?: boolean | null;
   coinjoin: boolean;
   multisig: boolean;
   size?: number | null;
-  timestamp: string;
+  timestamp: string | null;
   extraPayload?: ApiExtraPayload | null;
 }
 
@@ -198,6 +217,8 @@ export interface GeoIpInfo {
 
 export interface ApiMasternode {
   proTxHash: string;
+  outpoint?: string | null;
+  registrationTimestamp?: string | null;
   address: string;
   payee: string;
   status: string;
@@ -247,9 +268,19 @@ export interface ApiGovernanceBudget {
   enoughFundsCount: number;
   remainingAllPass: number;
   remainingEnoughVotes: number;
+  enoughVotesAndFundsTotal?: number | null;
+  enoughVotesAndFundsCount?: number | null;
+  remainingEnoughVotesAndFunds?: number | null;
+  requiredVotes?: number | null;
+  votingDeadline?: string | null;
 }
 
 export interface ApiChainStats {
+  blockSubsidy?: number | null;
+  blockFees?: number | null;
+  peakHashRate?: string | null;
+  peakHashRateTimestamp?: string | null;
+  networkUpgrades?: ApiNetworkUpgrade[] | null;
   chain: string | null;
   sizeOnDisk: number | null;
   difficulty: number | null;
@@ -269,17 +300,59 @@ export interface ApiAddressBalanceEntry {
   concentration: string | null;
 }
 
+export interface ApiNetworkUpgrade {
+  id: string;
+  type: string;
+  status: string;
+  activationHeight: number | null;
+}
+
+export interface ApiRichListResponse
+  extends PaginatedResponse<ApiAddressBalanceEntry> {
+  utxoSummary?: {
+    height: number;
+    blockHash: string;
+    outputCount: number;
+    totalAmountDuffs: string;
+  } | null;
+}
+
 export interface ApiAddressActivityEntry {
   address: string | null;
   txCount: number | null;
 }
 
 export interface ApiTransactionsBreakdown {
+  fees?: number | null;
+  averageFee?: number | null;
+  coinjoinAmount?: number | null;
   total: number | null;
   special: number | null;
   coinjoin: number | null;
   multisig: number | null;
   normal: number | null;
+}
+
+export interface ApiChainHistoryEntry {
+  timestamp: string;
+  data: {
+    hashRate: string | null;
+    difficulty: number | null;
+    transactionsPerSecond: number | null;
+    fees: number | null;
+    feesPerBlock: number | null;
+    coinjoinAmount: number | null;
+    masternodes: number | null;
+    masternodesEnabled: number | null;
+    peers: number | null;
+    utxoCount: number | null;
+    utxoAmount: number | null;
+  };
+}
+
+export interface ApiAddressHistoryEntry {
+  timestamp: string;
+  data: { newAddresses: number | null; totalAddresses: number | null };
 }
 
 export interface ApiGovernanceObject {
@@ -326,6 +399,12 @@ export interface ApiProposalVote {
 }
 
 export interface ApiProposalDetail extends ApiGovernanceObject {
+  payouts?: {
+    height: number;
+    timestamp: string;
+    amount: number;
+    txid: string;
+  }[];
   fundingResult: ApiVoteResult | null;
   deleteResult: ApiVoteResult | null;
   endorsedResult: ApiVoteResult | null;

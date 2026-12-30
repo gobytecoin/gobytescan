@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Load test for the dashscan API, modelled on real production traffic.
+# Load test for the GoByteScan API, modelled on real production traffic.
 #
 # The endpoint mix and the sample addresses / tx hashes / block hashes below were
 # taken from a real haproxy access log, so the request distribution and the
@@ -19,7 +19,7 @@
 #
 set -euo pipefail
 
-BASE_URL="${BASE_URL:-https://dashscan.pshenmic.dev}"
+BASE_URL="${BASE_URL:-http://localhost:3005}"
 RATE="${RATE:-200}"
 DURATION="${DURATION:-20s}"
 TIMEOUT="${TIMEOUT:-30s}"
@@ -155,7 +155,7 @@ pick() {
 # target line; the list is shuffled once so vegeta's round-robin doesn't fire the
 # same endpoint in lockstep bursts.
 
-TARGETS_FILE="$(mktemp -t dashscan-targets.XXXXXX)"
+TARGETS_FILE="$(mktemp -t gobytescan-targets.XXXXXX)"
 BODY_FILE=""
 cleanup() { rm -f "$TARGETS_FILE" ${BODY_FILE:+"$BODY_FILE"}; }
 trap cleanup EXIT
@@ -179,7 +179,7 @@ for _ in $(seq 1 5);  do emit "/status"; done
 emit "/address/${ADDRESS_WHALE}/transactions?page=1&limit=25&order=desc"
 
 if [[ -n "$XPUB" ]]; then
-  BODY_FILE="$(mktemp -t dashscan-xpub.XXXXXX)"
+  BODY_FILE="$(mktemp -t gobytescan-xpub.XXXXXX)"
   printf '{"xpub":"%s"}' "$XPUB" > "$BODY_FILE"
   for _ in $(seq 1 2); do
     printf 'POST %s/xpub\nContent-Type: application/json\n@%s\n\n' "$BASE_URL" "$BODY_FILE" >> "$TARGETS_FILE.raw"

@@ -6,28 +6,32 @@ mod snapshots;
 mod miner;
 mod utxo_cache;
 
-use crate::config::superblock_interval;
+use crate::config::{chainlock_activation_height, superblock_interval};
 use crate::crawler::PeerCrawler;
 use crate::dao::DaoStore;
 use crate::db::Database;
 use crate::errors::block_index_error::BlockIndexError;
+use crate::events::EventPublisher;
 use crate::miner_pool::MinerPool;
 use crate::p2p_converter;
 use crate::rpc::DashRpcClient;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
-use tracing::{debug, error, info};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
+use tracing::{debug, error, info, warn};
 
 pub struct BlockProcessor {
     pub rpc: DashRpcClient,
     pub db: Database,
     pub dao: DaoStore,
+    pub event_publisher: EventPublisher,
     pub network: dashcore::Network,
     pub superblock_interval: i64,
     pub miner_pools: Vec<MinerPool>,
     pub miner_pool_ids: HashMap<String, i32>,
     pub blocks_since_balance_refresh: AtomicU64,
+    /// Every indexed block up to this height is marked as ChainLocked.
+    chain_locked_up_to: AtomicI64,
     /// Background peer crawler, if a valid P2P seed was configured.
     pub peer_crawler: Option<Arc<PeerCrawler>>,
 }
@@ -37,6 +41,7 @@ impl BlockProcessor {
         rpc: DashRpcClient,
         db: Database,
         dao: DaoStore,
+        event_publisher: EventPublisher,
         network: dashcore::Network,
         miner_pools: Vec<MinerPool>,
         miner_pool_ids: HashMap<String, i32>,
@@ -46,11 +51,13 @@ impl BlockProcessor {
             rpc,
             db,
             dao,
+            event_publisher,
             network,
             superblock_interval: superblock_interval(network),
             miner_pools,
             miner_pool_ids,
             blocks_since_balance_refresh: AtomicU64::new(0),
+            chain_locked_up_to: AtomicI64::new(chainlock_activation_height(network) - 1),
             peer_crawler,
         }
     }
@@ -105,7 +112,7 @@ impl BlockProcessor {
             Some(height) => height,
             None => self.rpc.get_block(hash).await?.height,
         };
-        let block = p2p_converter::convert_block(&raw_block, height, self.network);
+        let block = p2p_converter::convert_block(&raw_block, hash, height, self.network);
         self.process_block(&mut client, block).await?;
 
         Ok(Some(hash.to_string()))
@@ -125,6 +132,10 @@ impl BlockProcessor {
         txid: String,
         lock_hex: String,
     ) -> Result<(), BlockIndexError> {
+        if let Err(e) = self.event_publisher.publish_instant_lock(&txid, &lock_hex).await {
+            warn!(txid = %txid, "instant_lock: Redis publish failed: {e}");
+        }
+
         let client = self.db.begin().await?;
 
         let updated = self
@@ -141,16 +152,30 @@ impl BlockProcessor {
         Ok(())
     }
 
-    /// Set chain_locked = TRUE for all transactions at the given block height.
-    pub async fn apply_chain_lock(&self, block_height: i32) -> Result<(), BlockIndexError> {
+    /// Mark blocks up to the node's best ChainLock. Used after catch-up and
+    /// while polling, where no ZMQ message announces a lock.
+    pub async fn sync_chain_locks(&self) -> Result<(), BlockIndexError> {
+        match self.rpc.get_best_chainlock_height().await? {
+            Some(height) => self.apply_chain_lock(height).await,
+            None => Ok(()),
+        }
+    }
+
+    /// A ChainLock covers its block and everything below it, so this also marks
+    /// blocks whose own lock was missed.
+    pub async fn apply_chain_lock(&self, height: i64) -> Result<(), BlockIndexError> {
+        // A lock can arrive before its block is indexed; the rest follows later.
+        let to = height.min(self.db.get_max_block_height().await?);
+        let from = self.chain_locked_up_to.load(Ordering::Relaxed) + 1;
+        if to < from {
+            return Ok(());
+        }
+
         let client = self.db.begin().await?;
+        let updated = self.db.set_chain_locked(&**client, from, to).await?;
+        self.chain_locked_up_to.store(to, Ordering::Relaxed);
 
-        let updated = self
-            .db
-            .set_chain_locked_for_block(&**client, block_height)
-            .await?;
-
-        info!(height = block_height, rows = updated, "Applied chain lock");
+        info!(from, to, rows = updated, "Applied chain lock");
 
         Ok(())
     }
@@ -158,14 +183,23 @@ impl BlockProcessor {
     pub async fn sync_masternodes(&self) -> Result<(), BlockIndexError> {
         let entries = self.rpc.get_masternode_list().await?;
 
+        // An empty list means Core's mnlist is not usable yet; keep the existing rows.
+        if entries.is_empty() {
+            warn!("Masternode list is empty, skipping sync");
+            return Ok(());
+        }
+
+        let active_hashes: Vec<String> = entries.iter().map(|m| m.pro_tx_hash.clone()).collect();
+
         let mut client = self.db.begin().await?;
         let db_tx = client.transaction().await?;
 
         self.db.upsert_masternodes_batch(&*db_tx, &entries).await?;
+        let removed = self.db.prune_masternodes(&*db_tx, &active_hashes).await?;
 
         db_tx.commit().await?;
 
-        info!(count = entries.len(), "Synced masternode list");
+        info!(count = entries.len(), removed, "Synced masternode list");
         Ok(())
     }
 }

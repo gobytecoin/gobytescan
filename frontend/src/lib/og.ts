@@ -1,3 +1,5 @@
+import { formatDateTime, formatNumber } from "@/lib/format";
+
 type OgPayload =
   | {
       kind: "block";
@@ -54,10 +56,6 @@ function shortHash(hash: string, head = 12, tail = 8): string {
   return `${hash.slice(0, head)}…${hash.slice(-tail)}`;
 }
 
-function formatNumber(n: number): string {
-  return n.toLocaleString("en-US");
-}
-
 export function buildOgSvg(payload: OgPayload): string {
   const accent = ACCENT[payload.kind];
   const label = LABEL[payload.kind];
@@ -94,7 +92,7 @@ export function buildOgSvg(payload: OgPayload): string {
     }
     ${stats}
     <g transform="translate(80, 540)">
-      <text font-size="22" fill="#8aa0bd">gobytescan.io</text>
+      <text font-size="22" fill="#8aa0bd">explorer.gobyte.network</text>
     </g>
     <g transform="translate(1040, 80)" fill="${accent}">
       <circle cx="40" cy="40" r="40" fill="${accent}" opacity="0.15"/>
@@ -148,7 +146,7 @@ function renderStats(payload: OgPayload): string {
     case "block": {
       const date = new Date(payload.timestamp);
       const ts = Number.isFinite(date.getTime())
-        ? date.toLocaleString("en-US", {
+        ? formatDateTime(date, {
             dateStyle: "medium",
             timeStyle: "short",
           })

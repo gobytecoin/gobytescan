@@ -3,6 +3,7 @@ mod crawler;
 mod dao;
 mod db;
 mod errors;
+mod events;
 mod gobyte;
 mod p2p;
 mod p2p_converter;
@@ -15,6 +16,7 @@ mod utils;
 
 use crawler::{CrawlConfig, PeerCrawler};
 use dao::DaoStore;
+use events::EventPublisher;
 use peers::PeerStore;
 use db::Database;
 use processor::BlockProcessor;
@@ -60,12 +62,13 @@ async fn main() {
                          DROP MATERIALIZED VIEW IF EXISTS address_balances; \
                          DROP TABLE IF EXISTS address_activity; \
                          DROP TABLE IF EXISTS address_activity_weekly; \
+                         DROP TABLE IF EXISTS address_payouts; \
                          DROP TABLE IF EXISTS address_transactions; \
                          DROP TABLE IF EXISTS address_balance_deltas; \
                          DROP TABLE IF EXISTS chain_stats_hourly; \
                          DROP TABLE IF EXISTS transaction_type_counts; \
                          DROP TABLE IF EXISTS proposals; \
-                         DROP TABLE IF EXISTS masternodes; \
+                         DROP TABLE IF EXISTS masternode_shares; \
                          DROP TABLE IF EXISTS masternodes; \
                          DROP TABLE IF EXISTS utxo; \
                          DROP TABLE IF EXISTS special_transactions; \
@@ -76,6 +79,7 @@ async fn main() {
                          DROP TABLE IF EXISTS blocks; \
                          DROP TABLE IF EXISTS miner_pools; \
                          DROP TABLE IF EXISTS miner_names; \
+                         DROP TABLE IF EXISTS network_snapshots; \
                          DROP TABLE IF EXISTS refinery_schema_history; \
                          COMMIT;",
                     )
@@ -137,11 +141,12 @@ async fn main() {
 
     let db = Database::new(pool);
 
-    // Connect to Redis (DAO/governance cache)
+    // Connect to Redis (caches and live event publishing)
     let redis_pool = deadpool_redis::Config::from_url(config.redis_url.clone())
         .create_pool(Some(deadpool_redis::Runtime::Tokio1))
         .expect("Failed to create Redis pool");
     let dao = DaoStore::new(redis_pool.clone());
+    let event_publisher = EventPublisher::new(redis_pool.clone());
     let peer_store = PeerStore::new(redis_pool);
     let snapshot_peers = peer_store.clone();
 
@@ -196,9 +201,7 @@ async fn main() {
 
     // Build the P2P peer crawler — fully independent of block indexing, and
     // triggered from the live-sync flow rather than on a timer.
-    let peer_crawler = match format!("{}:{}", config.p2p_host, config.p2p_port)
-        .parse::<std::net::SocketAddr>()
-    {
+    let peer_crawler = match config.p2p_addr() {
         Ok(seed) => {
             let crawl_cfg = CrawlConfig {
                 every_blocks: config.peer_crawl_every_blocks,
@@ -216,8 +219,21 @@ async fn main() {
         }
     };
 
+    // Cloned before the pool is moved into the processor so the background
+    // ANALYZE task keeps its own handle.
+    let analyze_db = db.clone();
+
     // Create block processor
-    let processor = Arc::new(BlockProcessor::new(rpc, db, dao, config.network, miner_pools, miner_pool_ids, peer_crawler));
+    let processor = Arc::new(BlockProcessor::new(
+        rpc,
+        db,
+        dao,
+        event_publisher,
+        config.network,
+        miner_pools,
+        miner_pool_ids,
+        peer_crawler,
+    ));
 
     // Catch up with the blockchain
     let last_height = match processor.catch_up(&config).await {
@@ -257,9 +273,8 @@ async fn main() {
     // Channel for ZMQ rawchainlock notifications: locked block height
     let (rawchainlock_tx, rawchainlock_rx) = mpsc::channel::<i32>(32);
 
-    // Spawn ZMQ listeners when a GoByte Core ZMQ endpoint is configured.
-    // GoByte Core 0.16.x release builds are typically compiled without ZMQ,
-    // in which case the polling loop below drives indexing.
+    // ZMQ is optional, for nodes built or run without it: the polling loop
+    // below then drives indexing, only a little later.
     if let Some(zmq_url) = config.zmq_url.clone() {
         let block_url = zmq_url.clone();
         tokio::spawn(async move {
@@ -284,6 +299,11 @@ async fn main() {
         snapshot_processor.snapshot_loop(snapshot_peers).await;
     });
 
+    let analyze_interval_secs = config.analyze_interval_secs;
+    tokio::spawn(async move {
+        analyze_loop(analyze_db, analyze_interval_secs).await;
+    });
+
     // Spawn polling fallback
     let poll_processor = Arc::clone(&processor);
     let poll_interval = config.poll_interval_secs;
@@ -295,6 +315,18 @@ async fn main() {
 
     // Main loop: process ZMQ and poll events
     continuous_indexing(processor, zmq_rx, rawtx_rx, rawtxlock_rx, rawchainlock_rx, poll_rx, config).await;
+}
+
+async fn analyze_loop(db: Database, interval_secs: u64) {
+    let mut interval = tokio::time::interval(std::time::Duration::from_secs(interval_secs));
+    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+
+    loop {
+        interval.tick().await;
+        if let Err(e) = db.analyze().await {
+            warn!("Periodic ANALYZE failed: {e}");
+        }
+    }
 }
 
 async fn polling_loop(processor: Arc<BlockProcessor>, interval_secs: u64, tx: mpsc::Sender<()>) {
@@ -373,7 +405,7 @@ async fn continuous_indexing(
                 }
             }
             Some(height) = rawchainlock_rx.recv() => {
-                if let Err(e) = processor.apply_chain_lock(height).await {
+                if let Err(e) = processor.apply_chain_lock(height.into()).await {
                     error!("Failed to apply chain lock: {e}");
                 }
             }
@@ -420,6 +452,10 @@ async fn index_new_blocks(processor: &BlockProcessor, config: &Config) {
     let tip = processor.db.get_max_block_height().await.unwrap_or(0) as i32;
     if let Err(e) = processor.sync_governance(tip).await {
         error!("Failed to sync governance: {}", e);
+    }
+
+    if let Err(e) = processor.sync_chain_locks().await {
+        error!("Failed to sync chain locks: {}", e);
     }
 }
 

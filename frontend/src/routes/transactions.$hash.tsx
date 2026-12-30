@@ -1,17 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { z } from "zod";
+import { anyAddressPattern } from "@/lib/address-pattern";
 import { transactionQueryOptions } from "@/lib/api/transactions";
 import { prefetchSsrData } from "@/lib/ssr-prefetch";
 import { defaultNetwork } from "@/lib/store";
-import { useActiveTheme } from "@/themes/active";
-import { LazyThemePageFallback } from "@/themes/LazyThemeFallback";
-import RedesignTransactionDetailPage from "@/themes/neo/pages/transaction-detail";
-
-const ClassicTransactionDetailPage = lazy(
-  () => import("@/themes/dash/pages/transaction-detail"),
-);
+import TransactionDetailPage from "@/themes/dash/pages/transaction-detail";
 
 export const Route = createFileRoute("/transactions/$hash")({
+  validateSearch: z.object({
+    address: z.string().regex(anyAddressPattern).optional().catch(undefined),
+  }),
   component: TransactionDetailRoute,
   head: ({ params }) => ({
     meta: [
@@ -35,12 +33,7 @@ export const Route = createFileRoute("/transactions/$hash")({
 });
 
 function TransactionDetailRoute() {
-  const theme = useActiveTheme();
   const { hash } = Route.useParams();
-  if (theme === "neo") return <RedesignTransactionDetailPage hash={hash} />;
-  return (
-    <Suspense fallback={<LazyThemePageFallback />}>
-      <ClassicTransactionDetailPage hash={hash} />
-    </Suspense>
-  );
+  const { address } = Route.useSearch();
+  return <TransactionDetailPage hash={hash} viewedAddress={address} />;
 }

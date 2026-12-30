@@ -61,7 +61,8 @@ export function pubkeyToAddress(publicKey: Uint8Array, network: string = NETWORK
 }
 
 /**
- * Parse a standard P2PKH or P2SH output script and return its GoByte address.
+ * Parse a P2PKH, P2SH or P2PK output script and return its GoByte address.
+ * P2PK counts as the address of its key, as in GoByte Core and the indexer.
  * Returns null for non-address scripts (multisig, OP_RETURN, nonstandard).
  */
 export function addressFromScript(scriptHex: string, network: string = NETWORK): string | null {
@@ -89,5 +90,34 @@ export function addressFromScript(scriptHex: string, network: string = NETWORK):
     return p2shAddress(bytes.subarray(2, 22), network);
   }
 
+  // <33 or 65 byte key> OP_CHECKSIG
+  if (
+    bytes[bytes.length - 1] === 0xac &&
+    ((bytes.length === 35 && bytes[0] === 33 && (bytes[1] === 2 || bytes[1] === 3)) ||
+      (bytes.length === 67 && bytes[0] === 65 && bytes[1] === 4))
+  ) {
+    return pubkeyToAddress(bytes.subarray(1, -1), network);
+  }
+
   return null;
+}
+
+// nMasternodePaymentsIncreaseBlock and nMasternodePaymentsIncreasePeriod
+const MASTERNODE_PAYMENTS_INCREASE = {
+  mainnet: { block: 124000, period: 17280 },
+  testnet: { block: 4030, period: 10 },
+};
+
+/**
+ * GetMasternodePayment() of GoByte Core: 50% of the block reward including
+ * fees, then 60% and 70%. Integer satoshis, rounded down like in Core.
+ */
+export function masternodePayment(height: number, reward: number, network: string = NETWORK): number {
+  const { block, period } = MASTERNODE_PAYMENTS_INCREASE[network];
+  let payment = Math.floor(reward / 2);
+
+  if (height > block) payment += Math.floor(reward / 10);
+  if (height > block + period) payment += Math.floor(reward / 10);
+
+  return payment;
 }

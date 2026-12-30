@@ -1,8 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { txTypeNum } from "@/lib/format";
-import { ChevronUp } from "lucide-react";
+import { useStore } from "@tanstack/react-store";
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { Hint } from "@/components/ui/tooltip";
 import type {
   ApiCbTxPayload,
   ApiExtraPayload,
@@ -12,8 +11,16 @@ import type {
   ApiProUpServTxPayload,
   ApiQcTxPayload,
 } from "@/lib/api/types";
+import { formatNumber, txTypeNum } from "@/lib/format";
+import { payoutAddress } from "@/lib/payout-address";
+import { appStore } from "@/lib/store";
 import { CopyButton } from "@/themes/dash/components/copy-button";
-import { HashCell } from "@/themes/dash/components/hash-cell";
+import { InfoPopover } from "@/themes/dash/components/info-popover";
+import {
+  DetailRow as PayloadRow,
+  TransactionCard,
+} from "@/themes/dash/components/transaction-card";
+import { transactionAmount } from "@/themes/dash/lib/transaction-detail";
 
 const REVOCATION_REASONS: Record<number, string> = {
   0: "Not specified",
@@ -34,25 +41,48 @@ function countBitsSet(hex: string | null | undefined): number {
 }
 
 interface ExtraPayloadCardProps {
+  blockHeight?: number;
   txType: string | number | null | undefined;
   payload: ApiExtraPayload | null | undefined;
 }
 
-export function ExtraPayloadCard({ txType, payload }: ExtraPayloadCardProps) {
+export function ExtraPayloadCard({
+  txType,
+  payload,
+  blockHeight,
+}: ExtraPayloadCardProps) {
   if (!payload) return null;
   const typeNum = txTypeNum(txType);
   return (
-    <Card className="flex flex-col gap-3 border-0 px-6 py-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm text-muted-foreground">Extra Payload</h2>
-        <ChevronUp className="size-4 text-muted-foreground" />
-      </div>
-      <div className="flex flex-col">{renderPayloadBody(typeNum, payload)}</div>
-    </Card>
+    <TransactionCard
+      title="Payload"
+      headerEnd={
+        "version" in payload &&
+        payload.version != null &&
+        `Version ${payload.version}`
+      }
+    >
+      {"proTxHash" in payload && (
+        <PayloadRow label="ProTxHash">
+          <TxHashLink hash={payload.proTxHash} />
+        </PayloadRow>
+      )}
+      {renderPayloadBody(typeNum, payload, blockHeight)}
+    </TransactionCard>
   );
 }
 
-function renderPayloadBody(txType: number, payload: ApiExtraPayload) {
+function renderPayloadBody(
+  txType: number,
+  payload: ApiExtraPayload,
+  blockHeight?: number,
+) {
+  if ("raw" in payload)
+    return (
+      <PayloadRow label="Raw" description="Raw payload">
+        <HexValue value={payload.raw} />
+      </PayloadRow>
+    );
   switch (txType) {
     case 1:
       return <ProRegTxBody p={payload as ApiProRegTxPayload} />;
@@ -63,165 +93,188 @@ function renderPayloadBody(txType: number, payload: ApiExtraPayload) {
     case 4:
       return <ProUpRevTxBody p={payload as ApiProUpRevTxPayload} />;
     case 5:
-      return <CbTxBody p={payload as ApiCbTxPayload} />;
+      if ("merkleRootMNList" in payload)
+        return <CoinbasePayload p={payload} blockHeight={blockHeight} />;
+      break;
     case 6:
-      return <QcTxBody p={payload as ApiQcTxPayload} />;
-    default:
       return (
-        <span className="text-xs text-muted-foreground">
-          Unrecognized payload.
-        </span>
+        <QcTxBody p={payload as ApiQcTxPayload} blockHeight={blockHeight} />
       );
   }
-}
-
-function PayloadRow({
-  label,
-  children,
-  align = "center",
-}: {
-  label: string;
-  children: ReactNode;
-  align?: "center" | "start";
-}) {
-  return (
-    <div
-      className={`flex gap-6 py-2.5 ${
-        align === "start" ? "items-start" : "items-center"
-      }`}
-    >
-      <span className="min-w-36 shrink-0 text-xs text-muted-foreground">
-        {label}
-      </span>
-      <div className="flex min-w-0 flex-1 items-center text-xs">{children}</div>
-    </div>
-  );
-}
-
-function NestedGroup({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="my-2 rounded-2xl bg-secondary/60 px-4 py-3">
-      <div className="mb-1 text-xs text-muted-foreground">{title}</div>
-      <div className="flex flex-col">{children}</div>
-    </div>
-  );
-}
-
-function Bold({ children }: { children: ReactNode }) {
-  return <span className="font-bold">{children}</span>;
+  return <PayloadRow label="Details">Unrecognized payload</PayloadRow>;
 }
 
 function Muted() {
   return <span className="text-muted-foreground">—</span>;
 }
 
-function HexValue({ value }: { value: string | null | undefined }) {
-  if (!value) return <Muted />;
+function PayloadValue({
+  value,
+  label,
+  children,
+}: {
+  value: string;
+  label?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <HashCell hash={value} />
-      <CopyButton value={value} />
-    </div>
+    <span className="inline-flex min-w-0 items-center justify-end gap-2">
+      {children}
+      <CopyButton value={value} label={label} />
+    </span>
   );
 }
 
-function AddressPill({ address }: { address: string | null | undefined }) {
-  if (!address) return <Muted />;
+function HexValue({ value }: { value: string | null | undefined }) {
+  if (!value) return <Muted />;
   return (
-    <Link
-      to="/address/$address"
-      params={{ address }}
-      className="group inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 transition-colors hover:bg-accent/20"
-    >
-      <HashCell hash={address} accent />
-      <CopyButton value={address} />
-    </Link>
+    <PayloadValue value={value}>
+      <Hint content={value}>
+        <span className="font-mono truncate">{value}</span>
+      </Hint>
+    </PayloadValue>
   );
 }
 
 function HeightPill({ height }: { height: number | null | undefined }) {
   if (height == null) return <Muted />;
   return (
-    <Link
-      to="/blocks/$hashOrHeight"
-      params={{ hashOrHeight: String(height) }}
-      className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 transition-colors hover:bg-accent/10"
-    >
-      <span className="font-mono font-bold text-foreground">
-        {height.toLocaleString()}
-      </span>
-      <CopyButton value={String(height)} />
-    </Link>
+    <PayloadValue value={String(height)} label="Copy block height">
+      <Link
+        to="/blocks/$hashOrHeight"
+        params={{ hashOrHeight: String(height) }}
+        className="font-mono text-accent hover:underline"
+      >
+        #{formatNumber(height)}
+      </Link>
+    </PayloadValue>
   );
 }
 
 function TxHashLink({ hash }: { hash: string | null | undefined }) {
   if (!hash) return <Muted />;
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <Link
-        to="/transactions/$hash"
-        params={{ hash }}
-        className="font-mono hover:underline"
-      >
-        <HashCell hash={hash} accent />
-      </Link>
-      <CopyButton value={hash} />
-    </div>
+    <PayloadValue value={hash} label="Copy transaction hash">
+      <Hint content={hash}>
+        <Link
+          to="/transactions/$hash"
+          params={{ hash }}
+          className="font-mono min-w-0 truncate text-accent hover:underline"
+        >
+          {hash}
+        </Link>
+      </Hint>
+    </PayloadValue>
   );
 }
 
-function ServiceValue({ ip, port }: { ip: string; port: number }) {
-  if (!ip) return <Muted />;
+function PayoutRow({
+  script,
+  operator = false,
+}: {
+  script: string;
+  operator?: boolean;
+}) {
+  const network = useStore(appStore, (state) => state.network);
+  if (!script?.trim()) return null;
+  const address = payoutAddress(script, network);
+  const label = operator ? "Operator payout" : "Payout";
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono font-bold">
-      <span>{ip}</span>
-      <span className="text-accent">:{port}</span>
-      <span className="size-1.5 rounded-full bg-emerald-500" />
-    </span>
+    <PayloadRow
+      label="Payout"
+      description={address ? `${label} address` : `${label} script`}
+    >
+      {address ? (
+        <PayloadValue value={address} label="Copy payout address">
+          <Hint
+            content={
+              <>
+                {address}
+                <br />
+                {script}
+              </>
+            }
+          >
+            <Link
+              to="/address/$address"
+              params={{ address }}
+              className="min-w-0 truncate font-mono text-accent hover:underline"
+            >
+              {address}
+            </Link>
+          </Hint>
+        </PayloadValue>
+      ) : (
+        <HexValue value={script} />
+      )}
+    </PayloadRow>
+  );
+}
+
+function ServiceValue({
+  service,
+}: {
+  service: ApiProRegTxPayload | ApiProUpServTxPayload;
+}) {
+  const { ipAddress, port } = service;
+  const endpoint =
+    ipAddress && port
+      ? `${ipAddress.includes(":") ? `[${ipAddress}]` : ipAddress}:${port}`
+      : null;
+  return endpoint ? (
+    <Hint content={endpoint}>
+      <span className="truncate font-mono">{endpoint}</span>
+    </Hint>
+  ) : (
+    <Muted />
   );
 }
 
 function PercentValue({ basisPoints }: { basisPoints: number }) {
   const pct = basisPoints / 100;
   const text = Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(2)}%`;
-  return <Bold>{text}</Bold>;
+  return text;
 }
 
 function ProRegTxBody({ p }: { p: ApiProRegTxPayload }) {
+  const internalCollateral = /^0{64}$/.test(p.collateralOutpoint?.txId ?? "");
   return (
     <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Type">
-        <Bold>{p.type}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Collateral Hash">
-        <TxHashLink hash={p.collateralOutpoint?.txId} />
-      </PayloadRow>
-      <PayloadRow label="Collateral Index">
-        <Bold>{p.collateralOutpoint?.vOut ?? "—"}</Bold>
-      </PayloadRow>
+      <PayloadRow label="Type">{p.type}</PayloadRow>
+      {internalCollateral ? (
+        <PayloadRow label="Collateral" description="Collateral output">
+          <Link
+            from="/transactions/$hash"
+            hash={`output-${p.collateralOutpoint.vOut}`}
+            className="text-accent hover:underline"
+          >
+            Output #{p.collateralOutpoint.vOut}
+          </Link>
+        </PayloadRow>
+      ) : (
+        <>
+          <PayloadRow label="Collateral" description="Collateral hash">
+            <TxHashLink hash={p.collateralOutpoint?.txId} />
+          </PayloadRow>
+          <PayloadRow label="Index" description="Collateral index">
+            {p.collateralOutpoint?.vOut ?? "—"}
+          </PayloadRow>
+        </>
+      )}
       <PayloadRow label="Service">
-        <ServiceValue ip={p.ipAddress} port={p.port} />
+        <ServiceValue service={p} />
       </PayloadRow>
-      <PayloadRow label="Owner Address">
-        <AddressPill address={p.keyIdOwner} />
+      <PayloadRow label="Owner" description="Owner key ID">
+        <HexValue value={/^0{40}$/.test(p.keyIdOwner) ? null : p.keyIdOwner} />
       </PayloadRow>
-      <PayloadRow label="Voting Address">
-        <AddressPill address={p.keyIdVoting} />
+      <PayloadRow label="Voting" description="Voting key ID">
+        <HexValue value={p.keyIdVoting} />
       </PayloadRow>
-      <PayloadRow label="Payout Address">
-        <AddressPill address={p.scriptPayout} />
+      <PayloadRow label="Operator" description="Operator public key">
+        <HexValue value={p.pubKeyOperator} />
       </PayloadRow>
-      <PayloadRow label="Operator reward">
+      <PayoutRow script={p.scriptPayout} />
+      <PayloadRow label="Reward" description="Operator reward">
         <PercentValue basisPoints={p.operatorReward} />
       </PayloadRow>
     </>
@@ -231,18 +284,11 @@ function ProRegTxBody({ p }: { p: ApiProRegTxPayload }) {
 function ProUpServTxBody({ p }: { p: ApiProUpServTxPayload }) {
   return (
     <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Type">
-        <Bold>{p.type}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Pro Tx Hash">
-        <HexValue value={p.proTxHash} />
-      </PayloadRow>
+      <PayloadRow label="Type">{p.type}</PayloadRow>
       <PayloadRow label="Service">
-        <ServiceValue ip={p.ipAddress} port={p.port} />
+        <ServiceValue service={p} />
       </PayloadRow>
+      <PayoutRow script={p.scriptOperatorPayout} operator />
     </>
   );
 }
@@ -250,18 +296,13 @@ function ProUpServTxBody({ p }: { p: ApiProUpServTxPayload }) {
 function ProUpRegTxBody({ p }: { p: ApiProUpRegTxPayload }) {
   return (
     <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
+      <PayloadRow label="Voting" description="Voting key ID">
+        <HexValue value={p.keyIdVoting} />
       </PayloadRow>
-      <PayloadRow label="Pro Tx Hash">
-        <HexValue value={p.proTxHash} />
+      <PayloadRow label="Operator" description="Operator public key">
+        <HexValue value={p.pubKeyOperator} />
       </PayloadRow>
-      <PayloadRow label="Voting Address">
-        <AddressPill address={p.keyIdVoting} />
-      </PayloadRow>
-      <PayloadRow label="Payout Address">
-        <AddressPill address={p.scriptPayout} />
-      </PayloadRow>
+      <PayoutRow script={p.scriptPayout} />
     </>
   );
 }
@@ -269,96 +310,131 @@ function ProUpRegTxBody({ p }: { p: ApiProUpRegTxPayload }) {
 function ProUpRevTxBody({ p }: { p: ApiProUpRevTxPayload }) {
   const reasonLabel = REVOCATION_REASONS[p.reason] ?? `Reason ${p.reason}`;
   return (
-    <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Pro Tx Hash">
-        <HexValue value={p.proTxHash} />
-      </PayloadRow>
-      <PayloadRow label="Reason">
-        <span>
-          <Bold>{p.reason}</Bold>{" "}
-          <span className="text-muted-foreground">· {reasonLabel}</span>
-        </span>
-      </PayloadRow>
-    </>
+    <PayloadRow label="Reason">
+      <span>
+        {p.reason}{" "}
+        <span className="text-muted-foreground">· {reasonLabel}</span>
+      </span>
+    </PayloadRow>
   );
 }
 
-function CbTxBody({ p }: { p: ApiCbTxPayload }) {
+function CoinbasePayload({
+  p,
+  blockHeight,
+}: {
+  p: ApiCbTxPayload;
+  blockHeight?: number;
+}) {
+  const diff = transactionAmount(p.bestCLHeightDiff);
+  const hasSignature = Boolean(
+    p.bestCLSignature && !/^0+$/.test(p.bestCLSignature),
+  );
+  const signedHeight =
+    hasSignature &&
+    diff != null &&
+    Number.isSafeInteger(p.height) &&
+    p.height > diff
+      ? p.height - diff - 1
+      : null;
   return (
     <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
-      </PayloadRow>
-      <PayloadRow label="Height">
-        <HeightPill height={p.height} />
-      </PayloadRow>
-      <PayloadRow label="Merkle Root MN List">
-        <HexValue value={p.merkleRootMNList} />
-      </PayloadRow>
-      <PayloadRow label="Merkle Root Quorums">
-        <HexValue value={p.merkleRootQuorums} />
-      </PayloadRow>
-      {p.bestCLHeightDiff != null ? (
-        <PayloadRow label="Best CL Height Diff">
-          <Bold>{p.bestCLHeightDiff}</Bold>
+      {(
+        [
+          [
+            "Masternodes",
+            "Merkle root of the deterministic masternode list",
+            p.merkleRootMNList,
+          ],
+          ["Quorums", "Merkle root of active quorums", p.merkleRootQuorums],
+        ] as const
+      ).map(
+        ([label, description, value]) =>
+          value != null && (
+            <PayloadRow key={label} label={label} description={description}>
+              <HexValue value={value} />
+            </PayloadRow>
+          ),
+      )}
+      {signedHeight != null && (
+        <PayloadRow
+          label={
+            <InfoPopover label="ChainLock height" trigger="ChainLock">
+              Block signed by the quorum. Height offset: {diff}.
+            </InfoPopover>
+          }
+        >
+          <HeightPill height={signedHeight} />
         </PayloadRow>
-      ) : null}
-      {p.bestCLSignature ? (
-        <PayloadRow label="Best CL Signature" align="start">
+      )}
+      {hasSignature && (
+        <PayloadRow
+          label={
+            <InfoPopover label="ChainLock signature" trigger="Signature">
+              BLS signature of the ChainLock quorum.
+            </InfoPopover>
+          }
+        >
           <HexValue value={p.bestCLSignature} />
         </PayloadRow>
-      ) : null}
+      )}
+      {p.height !== blockHeight && (
+        <PayloadRow label="Height">
+          <HeightPill height={p.height} />
+        </PayloadRow>
+      )}
+      {signedHeight == null && diff != null && (
+        <PayloadRow label="Offset">{formatNumber(diff)}</PayloadRow>
+      )}
     </>
   );
 }
 
-function QcTxBody({ p }: { p: ApiQcTxPayload }) {
+function QcTxBody({
+  p,
+  blockHeight,
+}: {
+  p: ApiQcTxPayload;
+  blockHeight?: number;
+}) {
   const c = p.commitment;
   return (
     <>
-      <PayloadRow label="Version">
-        <Bold>{p.version}</Bold>
+      {p.height !== blockHeight && (
+        <PayloadRow label="Height" description="Payload height">
+          <HeightPill height={p.height} />
+        </PayloadRow>
+      )}
+      <PayloadRow label="Commitment" description="Commitment version">
+        {c.version}
       </PayloadRow>
-      <PayloadRow label="Height">
-        <HeightPill height={p.height} />
+      <PayloadRow label="LLMQ" description="LLMQ type">
+        {c.llmqType}
       </PayloadRow>
-      <NestedGroup title="Commitment">
-        <PayloadRow label="Version">
-          <Bold>{c.version}</Bold>
+      <PayloadRow label="Quorum" description="Quorum hash">
+        <HexValue value={c.quorumHash} />
+      </PayloadRow>
+      {c.quorumIndex != null ? (
+        <PayloadRow label="Index" description="Quorum index">
+          {c.quorumIndex}
         </PayloadRow>
-        <PayloadRow label="llmq Type">
-          <Bold>{c.llmqType}</Bold>
-        </PayloadRow>
-        <PayloadRow label="Quorum Hash">
-          <HexValue value={c.quorumHash} />
-        </PayloadRow>
-        {c.quorumIndex != null ? (
-          <PayloadRow label="Quorum Index">
-            <Bold>{c.quorumIndex}</Bold>
-          </PayloadRow>
-        ) : null}
-        <PayloadRow label="Signers Count">
-          <Bold>{countBitsSet(c.signers)}</Bold>
-        </PayloadRow>
-        <PayloadRow label="Valid Members Count">
-          <Bold>{countBitsSet(c.validMembers)}</Bold>
-        </PayloadRow>
-        <PayloadRow label="Quorum Public Key" align="start">
-          <HexValue value={c.quorumPublicKey} />
-        </PayloadRow>
-        <PayloadRow label="Quorum Vvec Hash" align="start">
-          <HexValue value={c.quorumVvecHash} />
-        </PayloadRow>
-        <PayloadRow label="Quorum Signature" align="start">
-          <HexValue value={c.quorumSig} />
-        </PayloadRow>
-        <PayloadRow label="Member Signature" align="start">
-          <HexValue value={c.sig} />
-        </PayloadRow>
-      </NestedGroup>
+      ) : null}
+      <PayloadRow label="Signers">{countBitsSet(c.signers)}</PayloadRow>
+      <PayloadRow label="Members" description="Valid members">
+        {countBitsSet(c.validMembers)}
+      </PayloadRow>
+      <PayloadRow label="Key" description="Quorum public key">
+        <HexValue value={c.quorumPublicKey} />
+      </PayloadRow>
+      <PayloadRow label="Vector" description="Verification vector hash">
+        <HexValue value={c.quorumVvecHash} />
+      </PayloadRow>
+      <PayloadRow label="Signature" description="Quorum signature">
+        <HexValue value={c.quorumSig} />
+      </PayloadRow>
+      <PayloadRow label="Multisig" description="Member signature">
+        <HexValue value={c.sig} />
+      </PayloadRow>
     </>
   );
 }

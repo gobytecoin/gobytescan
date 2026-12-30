@@ -5,6 +5,8 @@ RUN apk add --no-cache git cmake clang openssl openssl-dev openssl-libs-static b
 WORKDIR /app
 COPY Cargo.lock .
 COPY Cargo.toml .
+COPY build.rs .
+COPY native /app/native
 COPY src /app/src
 COPY migrations /app/migrations
 RUN cargo build --release

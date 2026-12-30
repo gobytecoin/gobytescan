@@ -7,13 +7,11 @@ export interface DataPoint {
 
 export interface CurrentData {
   price: number;
-  marketCap: number | null;
-  volume: number | null;
+  volume: number;
 }
 
 export interface MarketChart {
   prices: DataPoint[];
-  marketCaps: DataPoint[];
   volumes: DataPoint[];
 }
 
