@@ -9,6 +9,6 @@ export const Route = createFileRoute("/peers/")({
   validateSearch: paginationSearchSchema,
   component: PeersListPage,
   head: () => ({
-    meta: [{ title: "Peers | Dashscan" }],
+    meta: [{ title: "Peers | GoByteScan" }],
   }),
 });

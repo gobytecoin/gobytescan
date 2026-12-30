@@ -2,8 +2,8 @@ import bs58check from "bs58check";
 import type { Network } from "@/lib/store";
 
 const prefixes = {
-  mainnet: { p2pkh: 76, p2sh: 16 },
-  testnet: { p2pkh: 140, p2sh: 19 },
+  mainnet: { p2pkh: 38, p2sh: 10 },
+  testnet: { p2pkh: 112, p2sh: 20 },
 };
 
 export function payoutAddress(script: string, network: Network) {

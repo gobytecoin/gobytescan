@@ -1,5 +1,6 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { z } from "zod";
+import { anyAddressPattern } from "@/lib/address-pattern";
 import {
   addressRankingInfiniteQueryOptions,
   addressRankingQueryOptions,
@@ -11,11 +12,7 @@ import { defaultNetwork } from "@/lib/store";
 import AddressesPage from "@/themes/dash/pages/addresses";
 
 const addressesSearchSchema = z.object({
-  address: z
-    .string()
-    .regex(/^[X7y8][1-9A-HJ-NP-Za-km-z]{33}$/)
-    .optional()
-    .catch(undefined),
+  address: z.string().regex(anyAddressPattern).optional().catch(undefined),
   tab: z.enum(["active", "rich"]).optional().catch(undefined),
   window: z.enum(["24h", "3d", "7d", "30d"]).optional().catch(undefined),
   page: z.number().int().min(1).optional().catch(undefined),
@@ -43,7 +40,7 @@ export const Route = createFileRoute("/addresses")({
     order: order ?? "desc",
   }),
   head: () => ({
-    meta: [{ title: "Addresses | Dashscan" }],
+    meta: [{ title: "Addresses | GoByteScan" }],
   }),
   loader: ({ context, deps: { address, view, page, limit, order } }) =>
     prefetchSsrData(context.queryClient, [

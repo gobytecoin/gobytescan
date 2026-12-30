@@ -231,22 +231,15 @@ export default function Header() {
     >
       <Link
         to="/"
-        aria-label="DashScan home"
+        aria-label="GoByteScan home"
         className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
       >
         <img
-          src="/images/home/logo-light.svg"
-          alt="DashScan"
-          width="154"
-          height="24"
-          className="h-6 w-[130px] sm:w-[154px] dark:hidden"
-        />
-        <img
-          src="/images/home/logo-dark.svg"
-          alt="DashScan"
-          width="154"
-          height="24"
-          className="hidden h-6 w-[130px] sm:w-[154px] dark:block"
+          src="/gobytescan-logo.png"
+          alt="GoByteScan"
+          width="83"
+          height="32"
+          className="h-8 w-auto"
         />
       </Link>
       <NavigationLinks onOpenChange={setNavigationOpen} />
@@ -273,7 +266,7 @@ export default function Header() {
           >
             <SheetTitle className="px-4">Navigation</SheetTitle>
             <SheetDescription className="sr-only">
-              Explore DashScan and choose your network.
+              Explore GoByteScan and choose your network.
             </SheetDescription>
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               <NavigationLinks mobile onNavigate={() => setOpen(false)} />

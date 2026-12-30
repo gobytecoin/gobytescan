@@ -9,7 +9,7 @@ import { EndpointBody } from "@/themes/dash/components/endpoint-body";
 import { PageHeading } from "@/themes/dash/components/page-heading";
 
 export const Route = createFileRoute("/api")({
-  head: () => ({ meta: [{ title: "API reference | DashScan" }] }),
+  head: () => ({ meta: [{ title: "API reference | GoByteScan" }] }),
   component: ApiReference,
 });
 

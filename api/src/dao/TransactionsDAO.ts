@@ -1,7 +1,6 @@
 import {Knex} from 'knex';
 import Transaction from '../models/Transaction';
 import TransactionStats from '../models/TransactionStats';
-import AssetStats from '../models/AssetStats';
 import PaginatedResultSet from '../models/PaginatedResultSet';
 import SeriesData from '../models/SeriesData';
 import {TransactionType} from "../enums/TransactionType";
@@ -732,42 +731,6 @@ export default class TransactionsDAO {
     return new PaginatedResultSet(rows.map(Transaction.fromRow), page, limit, row?.total_count ?? -1);
   }
 
-  // locked amount is the AssetLock's OP_RETURN output, the rest is change
-  getAssetLockStats = async (start: Date, end: Date): Promise<AssetStats> => {
-    // OFFSET 0 keeps the planner on block_timestamp; MIN/MAX alone walk the height index
-    const [bounds] = await this.knex
-      .from(this.knex('blocks')
-        .where('timestamp', '>=', start.toISOString())
-        .andWhere('timestamp', '<', end.toISOString())
-        .select('height')
-        .offset(0)
-        .as('window'))
-      .select(this.knex.raw('MIN(height) AS lo'), this.knex.raw('MAX(height) AS hi')) as any[];
-
-    if (bounds?.lo == null) {
-      return AssetStats.fromRow({});
-    }
-
-    const [row] = await this.knex('transactions')
-      .join('blocks', 'blocks.height', 'transactions.block_height')
-      .leftJoin('tx_outputs', function () {
-        this.on('tx_outputs.tx_id', 'transactions.id')
-          .andOnVal('tx_outputs.script_type', 'nulldata');
-      })
-      .whereIn('transactions.type', [TransactionType.ASSET_LOCK, TransactionType.ASSET_UNLOCK])
-      .whereBetween('transactions.block_height', [bounds.lo, bounds.hi])
-      .where('blocks.timestamp', '>=', start.toISOString())
-      .andWhere('blocks.timestamp', '<', end.toISOString())
-      .select(
-        this.knex.raw('COUNT(*) FILTER (WHERE transactions.type = ?) AS asset_lock_count', [TransactionType.ASSET_LOCK]),
-        this.knex.raw('COALESCE(SUM(tx_outputs.value) FILTER (WHERE transactions.type = ?), 0)::text AS asset_lock_amount', [TransactionType.ASSET_LOCK]),
-        this.knex.raw('COUNT(*) FILTER (WHERE transactions.type = ?) AS asset_unlock_count', [TransactionType.ASSET_UNLOCK]),
-        this.knex.raw('COALESCE(SUM(transactions.amount) FILTER (WHERE transactions.type = ?), 0)::text AS asset_unlock_amount', [TransactionType.ASSET_UNLOCK]),
-      ) as any[];
-
-    return AssetStats.fromRow(row);
-  }
-
   // Whole hours come from chain_stats_hourly (V32); the partial hours at each
   // edge are counted live. A sub-hour window runs fully live.
   getTransactionStats = async (start: Date, end: Date): Promise<TransactionStats | null> => {
@@ -827,16 +790,12 @@ export default class TransactionsDAO {
     for (const { from, to } of liveSlices) {
       const [row] = await this.knex('transactions')
         .join('blocks', 'blocks.height', 'transactions.block_height')
-        .joinRaw(`CROSS JOIN LATERAL (SELECT CASE WHEN transactions.type = ? THEN
-            (SELECT get_byte(p, 9) + (get_byte(p, 10) << 8) + (get_byte(p, 11) << 16) + (get_byte(p, 12)::bigint << 24)
-             FROM special_transactions st, decode(st.payload->>'extraPayload', 'hex') p
-             WHERE st.tx_id = transactions.id)
-          ELSE
+        .joinRaw(`CROSS JOIN LATERAL (SELECT
             (SELECT SUM(amount) FROM tx_inputs
              WHERE tx_id = transactions.id AND coinbase_data IS NULL
              HAVING COUNT(*) > 0 AND COUNT(*) = COUNT(amount))
             - (SELECT SUM(value) FROM tx_outputs WHERE tx_id = transactions.id)
-          END AS fee) fee`, [TransactionType.ASSET_UNLOCK])
+            AS fee) fee`)
         .where('blocks.timestamp', '>=', from.toISOString())
         .andWhere('blocks.timestamp', '<', to.toISOString())
         .select(

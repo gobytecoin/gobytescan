@@ -13,17 +13,14 @@ export default class BlocksDAO {
     this.knex = knex;
   }
 
-  // NULL when any spent input amount is unknown; AssetUnlock fees are in the payload
+  // NULL when any spent input amount is unknown
   private blockFees = (height: string) => this.knex('transactions')
     .select(this.knex.raw(`CASE WHEN BOOL_OR(inputs.unknown) THEN NULL
-      ELSE COALESCE(SUM(CASE WHEN transactions.type = 9 THEN asset_unlock.fee ELSE inputs.amount - outputs.value END), 0) END`))
+      ELSE COALESCE(SUM(inputs.amount - outputs.value), 0) END`))
     .joinRaw(`LEFT JOIN LATERAL (SELECT SUM(amount) AS amount, BOOL_OR(amount IS NULL) AS unknown
       FROM tx_inputs WHERE tx_inputs.tx_id = transactions.id AND tx_inputs.coinbase_data IS NULL) inputs ON true`)
     .joinRaw(`LEFT JOIN LATERAL (SELECT SUM(value) AS value
       FROM tx_outputs WHERE tx_outputs.tx_id = transactions.id) outputs ON true`)
-    .joinRaw(`LEFT JOIN LATERAL (SELECT get_byte(p, 9) + (get_byte(p, 10) << 8) + (get_byte(p, 11) << 16) + (get_byte(p, 12)::bigint << 24) AS fee
-      FROM special_transactions, decode(special_transactions.payload->>'extraPayload', 'hex') p
-      WHERE special_transactions.tx_id = transactions.id AND transactions.type = 9) asset_unlock ON true`)
     .whereRaw('transactions.block_height = ??', [height])
     .as('fees');
 
@@ -46,7 +43,7 @@ export default class BlocksDAO {
       .select('blocks.height', 'blocks.hash', 'blocks.difficulty',
         'blocks.version', 'blocks.timestamp', 'blocks.tx_count',
         'blocks.size', 'blocks.nonce', 'blocks.previous_block_hash',
-        'blocks.merkle_root', 'blocks.credit_pool_balance', 'blocks.superblock')
+        'blocks.merkle_root', 'blocks.superblock')
       .modify((builder) => {
         if (superblock != null && typeof superblock === 'boolean') {
           builder.where('blocks.superblock', superblock);
@@ -66,7 +63,7 @@ export default class BlocksDAO {
       .select('height', 'hash', 'difficulty',
         'version', 'timestamp', 'tx_count','superblock',
         'size', 'nonce', 'previous_block_hash',
-        'merkle_root', 'credit_pool_balance', 'total_count')
+        'merkle_root', 'total_count')
       .select(this.blockFees('subquery.height'))
       .join(blockMaxHeightSubquery, this.knex.raw('true'))
 
@@ -192,12 +189,6 @@ export default class BlocksDAO {
       .select(this.knex.raw('SUM(chain_stats_hourly.difficulty_sum) AS difficulty_sum'))
       .select(this.knex.raw('SUM(chain_stats_hourly.fees) AS fees'))
       .select(this.knex.raw('SUM(chain_stats_hourly.coinjoin_amount) AS coinjoin_amount'))
-      .select(this.knex('blocks')
-        .select('credit_pool_balance')
-        .whereRaw('blocks.timestamp >= ranges.date_from AND blocks.timestamp < ranges.date_to')
-        .orderBy('timestamp', 'desc')
-        .limit(1)
-        .as('credit_pool_balance'))
       .from('ranges')
       .leftJoin('chain_stats_hourly', function () {
         this.on('chain_stats_hourly.hour', '>=', 'ranges.date_from')
@@ -230,14 +221,11 @@ export default class BlocksDAO {
           : null,
         difficulty: Number(row.block_count) > 0 ? difficultySum / Number(row.block_count) : null,
         transactionsPerSecond: seconds > 0 ? Number((Number(row.tx_count) / seconds).toFixed(2)) : null,
-        creditPoolBalance: row.credit_pool_balance,
         fees: Number(row.fees ?? 0),
         feesPerBlock: Number(row.block_count) > 0 ? Math.round(Number(row.fees ?? 0) / Number(row.block_count)) : null,
         coinjoinAmount: Number(row.coinjoin_amount ?? 0),
         masternodes: snapshot?.masternodes ?? null,
         masternodesEnabled: snapshot?.masternodes_enabled ?? null,
-        evonodes: snapshot?.evonodes ?? null,
-        evonodesEnabled: snapshot?.evonodes_enabled ?? null,
         peers: snapshot?.peers ?? null,
         utxoCount: snapshot?.utxo_count != null ? Number(snapshot.utxo_count) : null,
         utxoAmount: snapshot?.utxo_amount != null ? Number(snapshot.utxo_amount) : null,
@@ -249,7 +237,7 @@ export default class BlocksDAO {
     const rows = await this.knex('blocks')
       .select('blocks.height', 'blocks.hash', 'blocks.difficulty', 'blocks.superblock',
         'blocks.version', 'blocks.timestamp', 'blocks.tx_count', 'blocks.size', 'blocks.nonce',
-        'blocks.previous_block_hash', 'blocks.merkle_root', 'blocks.credit_pool_balance')
+        'blocks.previous_block_hash', 'blocks.merkle_root')
       .select(this.blockFees('blocks.height'))
       .select(this.knex.raw('(SELECT MAX(height) FROM blocks) - blocks.height + 1 AS confirmations'))
       .where('blocks.hash', hash)
@@ -274,8 +262,9 @@ export default class BlocksDAO {
       .where('transactions.block_height', height)
       .groupBy('blocks.superblock')
       .select('blocks.superblock')
-      .select(this.knex.raw('SUM(tx_outputs.value) AS total')) as any[];
+      .select(this.knex.raw('SUM(tx_outputs.value) AS total'))
+      .select(this.knex.raw('json_agg(tx_outputs.value ORDER BY tx_outputs.vout_index) AS outputs')) as any[];
 
-    return row != null ? { total: Number(row.total), superblock: row.superblock } : null;
+    return row != null ? { total: Number(row.total), superblock: row.superblock, outputs: row.outputs.map(Number) } : null;
   };
 }

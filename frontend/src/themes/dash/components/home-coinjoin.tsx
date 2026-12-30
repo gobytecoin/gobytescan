@@ -64,7 +64,9 @@ export function HomeCoinJoin() {
       className="grid items-center gap-8 xl:grid-cols-[minmax(0,293fr)_minmax(0,436fr)_minmax(0,455fr)] xl:gap-16"
     >
       <div className="min-w-0 xl:order-3">
-        <p className="text-xl font-medium text-muted-foreground">Dash Chain</p>
+        <p className="text-xl font-medium text-muted-foreground">
+          GoByte Chain
+        </p>
         <h2
           id={titleId}
           className="dash-heading-page mt-2 sm:dash-heading-hero"
@@ -72,7 +74,7 @@ export function HomeCoinJoin() {
           <span className="font-extrabold text-brand">CoinJoin</span> Stats
         </h2>
         <p className="dash-body mt-3 text-muted-foreground">
-          Explore CoinJoin transactions on the Dash network and track indexed
+          Explore CoinJoin transactions on the GoByte network and track indexed
           mixing activity.
         </p>
         <Link
@@ -175,12 +177,10 @@ export function HomeCoinJoin() {
               </InfoPopover>
             </h3>
             <div className="flex flex-wrap items-center gap-4">
-              <Hint
-                content={`${metricDuffs(volume.data?.coinjoinAmount)} DASH`}
-              >
+              <Hint content={`${metricDuffs(volume.data?.coinjoinAmount)} GBX`}>
                 <p className="text-[32px] font-extrabold leading-[1.0813]">
                   {metricDuffs(volume.data?.coinjoinAmount, 2)}{" "}
-                  <span className="text-base font-medium">DASH</span>
+                  <span className="text-base font-medium">GBX</span>
                 </p>
               </Hint>
               {volume.isPending || previousVolume.isPending ? (
@@ -231,7 +231,7 @@ export function HomeCoinJoin() {
             data={history.data}
             metric="coinjoinAmount"
             label="Daily CoinJoin volume · 7 days"
-            formatValue={(value) => `${metricDuffs(value)} DASH`}
+            formatValue={(value) => `${metricDuffs(value)} GBX`}
             loading={history.isPending}
             error={history.isError}
             onRetry={() => void history.refetch()}

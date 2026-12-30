@@ -80,7 +80,7 @@ export function AddressesTable({
       accessorKey: "balance",
       header: () =>
         !onOrderChange ? (
-          "Balance (DASH)"
+          "Balance (GBX)"
         ) : (
           <ColumnTrigger
             active
@@ -88,7 +88,7 @@ export function AddressesTable({
             aria-label={`Sort balance ${order === "desc" ? "lowest" : "highest"} first`}
             onClick={() => onOrderChange(order === "desc" ? "asc" : "desc")}
           >
-            Balance (DASH)
+            Balance (GBX)
           </ColumnTrigger>
         ),
       cell: ({ row }) => (

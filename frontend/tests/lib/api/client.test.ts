@@ -8,26 +8,26 @@ import {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  delete process.env.DASHSCAN_API_URL;
+  delete process.env.GOBYTESCAN_API_URL;
 });
 
 describe("getBaseUrl", () => {
   it("uses the configured API URL", () => {
-    process.env.DASHSCAN_API_URL = "https://api.example.com";
+    process.env.GOBYTESCAN_API_URL = "https://api.example.com";
 
     expect(getBaseUrl("mainnet")).toBe("https://api.example.com");
     expect(getBaseUrl("testnet")).toBe("https://api.example.com");
   });
 
-  it("falls back to the testnet API URL", () => {
-    expect(getBaseUrl("testnet")).toBe("https://testnet.dashscan.pshenmic.dev");
+  it("falls back to the local API URL", () => {
+    expect(getBaseUrl("testnet")).toBe("http://localhost:3005");
   });
 });
 
 describe("apiFetch", () => {
   it("routes browser requests through /api and preserves query parameters", async () => {
     vi.useFakeTimers();
-    vi.stubGlobal("window", { location: { origin: "https://dashscan.example" } });
+    vi.stubGlobal("window", { location: { origin: "https://gobytescan.example" } });
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
 

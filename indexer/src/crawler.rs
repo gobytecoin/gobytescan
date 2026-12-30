@@ -11,10 +11,12 @@ use tracing::{debug, error, info, warn};
 use crate::p2p::{DiscoveredAddr, P2PClient, PeerInfo};
 use crate::peers::{PeerStore, StoredPeer};
 
-/// How long to wait on an idle socket before assuming the peer is done sending
-/// `addr` replies, and the hard ceiling on a single `getaddr` exchange.
-const GETADDR_IDLE_TIMEOUT: Duration = Duration::from_secs(5);
-const GETADDR_DEADLINE: Duration = Duration::from_secs(20);
+/// How long a peer may take to answer `getaddr`. GoByte Core queues the reply
+/// and sends it on a random timer, 30 seconds on average, so this misses about
+/// one peer in 20.
+const GETADDR_DEADLINE: Duration = Duration::from_secs(90);
+/// Without the seed's reply the crawl ends at once, so it gets longer.
+const SEED_GETADDR_DEADLINE: Duration = Duration::from_secs(240);
 
 /// Tunables for the peer crawler.
 #[derive(Clone)]
@@ -139,7 +141,12 @@ impl PeerCrawler {
             {
                 let Some(cand) = frontier.pop_front() else { break };
                 let connect_timeout = self.cfg.connect_timeout;
-                tasks.spawn_blocking(move || visit(cand, network, connect_timeout));
+                let getaddr_deadline = if cand.addr == self.seed {
+                    SEED_GETADDR_DEADLINE
+                } else {
+                    GETADDR_DEADLINE
+                };
+                tasks.spawn_blocking(move || visit(cand, network, connect_timeout, getaddr_deadline));
             }
 
             let Some(joined) = tasks.join_next().await else {
@@ -222,7 +229,12 @@ impl PeerCrawler {
 /// Connect to one address, capture its handshake metadata, and `getaddr` its
 /// known peers — all on a single connection. Blocking; runs on the blocking
 /// pool. Connection/handshake failures yield an empty, non-live visit.
-fn visit(cand: DiscoveredAddr, network: Network, connect_timeout: Duration) -> Visit {
+fn visit(
+    cand: DiscoveredAddr,
+    network: Network,
+    connect_timeout: Duration,
+    getaddr_deadline: Duration,
+) -> Visit {
     let mut client = match P2PClient::connect_with(cand.addr, network, connect_timeout, connect_timeout) {
         Ok(client) => client,
         Err(e) => {
@@ -233,7 +245,7 @@ fn visit(cand: DiscoveredAddr, network: Network, connect_timeout: Duration) -> V
 
     let info = client.peer_info();
     let discovered = client
-        .get_addresses(usize::MAX, GETADDR_IDLE_TIMEOUT, GETADDR_DEADLINE)
+        .get_addresses(usize::MAX, getaddr_deadline)
         .unwrap_or_default();
 
     Visit { cand, info, discovered }

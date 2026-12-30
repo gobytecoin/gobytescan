@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 export type TableViewMode = "infinite" | "pagination";
 
-const STORAGE_PREFIX = "dashscan.tableViewMode.";
+const STORAGE_PREFIX = "gobytescan.tableViewMode.";
 
 function readStored(key: string): TableViewMode | null {
   if (typeof window === "undefined") return null;

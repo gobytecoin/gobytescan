@@ -20,7 +20,7 @@ export const Route = createFileRoute("/masternodes/$hash")({
   component: MasternodeDetailRoute,
   head: ({ params }) => ({
     meta: [
-      { title: `Masternode ${params.hash.slice(0, 12)}... | Dashscan` },
+      { title: `Masternode ${params.hash.slice(0, 12)}... | GoByteScan` },
       {
         property: "og:title",
         content: `Masternode ${params.hash.slice(0, 12)}…`,

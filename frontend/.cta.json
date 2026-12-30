@@ -1,5 +1,5 @@
 {
-  "projectName": "dashscan-web",
+  "projectName": "gobytescan-web",
   "mode": "file-router",
   "typescript": true,
   "packageManager": "pnpm",

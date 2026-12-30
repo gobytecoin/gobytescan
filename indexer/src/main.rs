@@ -4,6 +4,7 @@ mod dao;
 mod db;
 mod errors;
 mod events;
+mod gobyte;
 mod p2p;
 mod p2p_converter;
 mod peers;
@@ -124,7 +125,7 @@ async fn main() {
         )
         .init();
 
-    info!("Dash Blockchain Indexer starting...");
+    info!("GoByte Blockchain Indexer starting...");
 
     // Load config
     let config = Config::from_env();
@@ -149,7 +150,7 @@ async fn main() {
     let peer_store = PeerStore::new(redis_pool);
     let snapshot_peers = peer_store.clone();
 
-    // Connect to Dash Core RPC
+    // Connect to GoByte Core RPC
     let rpc = DashRpcClient::new(
         &config.rpc_host,
         &config.rpc_port,
@@ -159,23 +160,23 @@ async fn main() {
 
     // Test RPC connectivity
     if let Err(e) = rpc.ping().await {
-        error!("Failed to connect to Dash Core: {e}");
-        error!("Make sure Dash Core is running and RPC credentials are correct");
+        error!("Failed to connect to GoByte Core: {e}");
+        error!("Make sure GoByte Core is running and RPC credentials are correct");
         std::process::exit(1);
     }
 
     loop {
         match rpc.get_mnsync_status().await {
             Ok(status) if status.is_synced => {
-                info!(asset = status.asset_name, "Dash Core is synced");
+                info!(asset = status.asset_name, "GoByte Core is synced");
                 break;
             }
             Ok(status) => info!(
                 asset = status.asset_name,
                 blockchain_synced = status.is_blockchain_synced,
-                "Waiting for Dash Core to sync, retrying in 5s"
+                "Waiting for GoByte Core to sync, retrying in 30s"
             ),
-            Err(e) => warn!("Failed to get Dash Core mnsync status: {e}"),
+            Err(e) => warn!("Failed to get GoByte Core mnsync status: {e}"),
         }
 
         tokio::time::sleep(std::time::Duration::from_secs(30)).await;
@@ -200,9 +201,7 @@ async fn main() {
 
     // Build the P2P peer crawler — fully independent of block indexing, and
     // triggered from the live-sync flow rather than on a timer.
-    let peer_crawler = match format!("{}:{}", config.p2p_host, config.p2p_port)
-        .parse::<std::net::SocketAddr>()
-    {
+    let peer_crawler = match config.p2p_addr() {
         Ok(seed) => {
             let crawl_cfg = CrawlConfig {
                 every_blocks: config.peer_crawl_every_blocks,
@@ -274,21 +273,26 @@ async fn main() {
     // Channel for ZMQ rawchainlock notifications: locked block height
     let (rawchainlock_tx, rawchainlock_rx) = mpsc::channel::<i32>(32);
 
-    // Spawn ZMQ listeners
-    let zmq_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-        zmq_listener(zmq_url, zmq_tx).await;
-    });
+    // ZMQ is optional, for nodes built or run without it: the polling loop
+    // below then drives indexing, only a little later.
+    if let Some(zmq_url) = config.zmq_url.clone() {
+        let block_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_listener(block_url, zmq_tx).await;
+        });
 
-    let zmq_rawtx_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-            zmq_rawtx_listener(zmq_rawtx_url, rawtx_tx, rawtxlock_tx).await;
-    });
+        let rawtx_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_rawtx_listener(rawtx_url, rawtx_tx, rawtxlock_tx).await;
+        });
 
-    let zmq_rawchainlock_url = config.zmq_url.clone();
-    tokio::spawn(async move {
-        zmq_rawchainlock_listener(zmq_rawchainlock_url, rawchainlock_tx).await;
-    });
+        let rawchainlock_url = zmq_url.clone();
+        tokio::spawn(async move {
+            zmq_rawchainlock_listener(rawchainlock_url, rawchainlock_tx).await;
+        });
+    } else {
+        info!("CORE_ZMQ_URL not set; ZMQ notifications disabled (using RPC polling)");
+    }
 
     let snapshot_processor = Arc::clone(&processor);
     tokio::spawn(async move {
@@ -401,7 +405,7 @@ async fn continuous_indexing(
                 }
             }
             Some(height) = rawchainlock_rx.recv() => {
-                if let Err(e) = processor.apply_chain_lock(height).await {
+                if let Err(e) = processor.apply_chain_lock(height.into()).await {
                     error!("Failed to apply chain lock: {e}");
                 }
             }
@@ -448,6 +452,10 @@ async fn index_new_blocks(processor: &BlockProcessor, config: &Config) {
     let tip = processor.db.get_max_block_height().await.unwrap_or(0) as i32;
     if let Err(e) = processor.sync_governance(tip).await {
         error!("Failed to sync governance: {}", e);
+    }
+
+    if let Err(e) = processor.sync_chain_locks().await {
+        error!("Failed to sync chain locks: {}", e);
     }
 }
 

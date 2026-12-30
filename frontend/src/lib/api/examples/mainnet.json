@@ -6,22 +6,21 @@
     }
   },
   "/blocks": {
-    "target": "/blocks?page=1&limit=1&order=asc",
+    "target": "/blocks?page=1&limit=1&order=desc",
     "response": {
       "resultSet": [
         {
-          "height": 1,
-          "hash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-          "version": 2,
-          "timestamp": "2014-01-19T03:54:41.000Z",
-          "txCount": 1,
-          "size": 186,
-          "creditPoolBalance": null,
-          "difficulty": 0.000244140625,
-          "merkleRoot": "ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
-          "previousBlockHash": "00000ffd590b1485b3caadc19b22e6379c733355108f107a430458cdf3407ab6",
-          "nonce": "128987",
-          "confirmations": 2584709,
+          "height": 1692522,
+          "hash": "000000141d468833bca58b11b090b8c682463004709f1aa39af1979963c41813",
+          "version": 536870912,
+          "timestamp": "2026-12-30T17:11:26.000Z",
+          "txCount": 2,
+          "size": 647,
+          "difficulty": 0.014738389371897455,
+          "merkleRoot": "aa5ae8fdadce15d42663ccd8f07b2e2266712b9daea8ea3f791d7e67afdd4522",
+          "previousBlockHash": "000000103f742cf966697271f8046ba17a8eb16e2ac61e242eed80cfc8df13e6",
+          "nonce": "4221076736",
+          "confirmations": 1,
           "superblock": false,
           "fees": 0
         }
@@ -29,7 +28,7 @@
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 2460589
+        "total": 34519
       }
     }
   },
@@ -37,62 +36,60 @@
     "target": "/blocks/transactions/chart?intervals_count=2",
     "response": [
       {
-        "timestamp": "2026-12-07T09:40:26.276Z",
+        "timestamp": "2026-12-30T16:11:48.991Z",
         "data": {
-          "avg": 15.8
+          "avg": 0
         }
       },
       {
-        "timestamp": "2026-12-07T10:10:26.276Z",
+        "timestamp": "2026-12-30T16:41:48.991Z",
         "data": {
-          "avg": 17.31
+          "avg": 2
         }
       }
     ]
   },
   "/block/:hash": {
-    "target": "/block/000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
+    "target": "/block/00000004305921d70580cc056e725fa3b5a1ef29d31c52c0ae752b88fae430c9",
     "response": {
-      "height": 1,
-      "hash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-      "version": 2,
-      "timestamp": "2014-01-19T03:54:41.000Z",
+      "height": 1692000,
+      "hash": "00000004305921d70580cc056e725fa3b5a1ef29d31c52c0ae752b88fae430c9",
+      "version": 536870912,
+      "timestamp": "2026-12-29T10:07:04.000Z",
       "txCount": 1,
-      "size": 186,
-      "creditPoolBalance": null,
-      "difficulty": 0.000244140625,
-      "merkleRoot": "ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
-      "previousBlockHash": "00000ffd590b1485b3caadc19b22e6379c733355108f107a430458cdf3407ab6",
-      "nonce": "128987",
-      "confirmations": 2584709,
+      "size": 305,
+      "difficulty": 0.08666575859483377,
+      "merkleRoot": "78bbb984d348d9ae62130196a73634e2eaef798491a6b7e625ab655bf0086b07",
+      "previousBlockHash": "0000000b762c602506ea4bf7b9cd737fb3626a89393cd8f5909a7dd8b8007263",
+      "nonce": "1713688320",
+      "confirmations": 523,
       "superblock": false,
       "fees": 0
     }
   },
   "/blocks/:height/reward": {
-    "target": "/blocks/1/reward",
+    "target": "/blocks/1692000/reward",
     "response": {
-      "height": 1,
-      "subsidy": 50000000000,
+      "height": 1692000,
+      "subsidy": 673015835,
       "fees": 0,
-      "miner": 50000000000,
-      "masternode": 0,
-      "platform": 0,
+      "miner": 201904752,
+      "masternode": 471111083,
       "treasury": 0
     }
   },
   "/transactions": {
-    "target": "/transactions?page=1&limit=1&order=asc",
+    "target": "/transactions?page=1&limit=1&order=desc",
     "response": {
       "resultSet": [
         {
-          "hash": "ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
-          "type": "CLASSIC",
-          "blockHeight": 1,
-          "blockHash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-          "timestamp": "2014-01-19T03:54:41.000Z",
-          "amount": "50000000000",
-          "version": 1,
+          "hash": "fb3e68ce74faa2d452bd3fbd86589a8296ec2b5990639aa6cf500ed5b2c5aa08",
+          "type": "COINBASE",
+          "blockHeight": 1692522,
+          "blockHash": "000000141d468833bca58b11b090b8c682463004709f1aa39af1979963c41813",
+          "timestamp": "2026-12-30T17:11:26.000Z",
+          "amount": "673015835",
+          "version": 3,
           "vIn": [
             {
               "sequence": null,
@@ -105,22 +102,34 @@
           ],
           "vOut": [
             {
-              "value": 50000000000,
+              "value": 201904752,
               "number": 0,
-              "scriptPubKeyASM": "OP_PUSHBYTES_33 03a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41 OP_CHECKSIG",
-              "scriptPubKeyHex": "2103a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41ac",
-              "scriptPubKeyType": "nonstandard",
-              "address": "XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8",
-              "addresses": ["XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8"],
-              "spentTxId": "f2b0bf09187b2ec3709808871a074b963e0d76b0e84c898ff73e27a5caaad190",
-              "spentIndex": 288,
-              "spentHeight": 13751
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 6668a1db6b862d3b1da85900aaab2078d9dffba2 OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac",
+              "scriptPubKeyType": "pubkeyhash",
+              "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+              "addresses": ["GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"],
+              "spentTxId": null,
+              "spentIndex": null,
+              "spentHeight": null
+            },
+            {
+              "value": 471111083,
+              "number": 1,
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 f81acf1e155016cf826fcd5e0616015dd18854bd OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a914f81acf1e155016cf826fcd5e0616015dd18854bd88ac",
+              "scriptPubKeyType": "pubkeyhash",
+              "address": "GgTn7Rhm45esD9oAv44uzLLN42jA3wiTZX",
+              "addresses": ["GgTn7Rhm45esD9oAv44uzLLN42jA3wiTZX"],
+              "spentTxId": null,
+              "spentIndex": null,
+              "spentHeight": null
             }
           ],
-          "confirmations": 2584709,
+          "confirmations": 1,
           "instantLock": null,
-          "chainLocked": true,
-          "size": 105,
+          "chainLocked": false,
+          "size": 224,
           "coinjoin": false,
           "multisig": false,
           "extraPayload": null
@@ -129,65 +138,52 @@
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 71912128
+        "total": 50686
       }
     }
   },
   "/transactions/stats": {
     "target": "/transactions/stats",
     "response": {
-      "total": 9323,
-      "special": 826,
-      "coinjoin": 1820,
-      "multisig": 81,
-      "normal": 6596,
-      "fees": 32076292,
-      "averageFee": 3711,
-      "coinjoinAmount": 2922059120299
-    }
-  },
-  "/transactions/assetlocks/stats": {
-    "target": "/transactions/assetlocks/stats",
-    "response": {
-      "assetLock": {
-        "count": 29,
-        "amount": "132633203516"
-      },
-      "assetUnlock": {
-        "count": 53,
-        "amount": "43032545400"
-      }
+      "total": 594,
+      "special": 587,
+      "coinjoin": 0,
+      "multisig": 0,
+      "normal": 7,
+      "fees": 103267,
+      "averageFee": 12908,
+      "coinjoinAmount": 0
     }
   },
   "/transactions/chart": {
     "target": "/transactions/chart?intervals_count=2",
     "response": [
       {
-        "timestamp": "2026-12-07T09:40:30.210Z",
+        "timestamp": "2026-12-30T16:11:49.017Z",
         "data": {
-          "count": 158
+          "count": 0
         }
       },
       {
-        "timestamp": "2026-12-07T10:10:30.210Z",
+        "timestamp": "2026-12-30T16:41:49.017Z",
         "data": {
-          "count": 249
+          "count": 18
         }
       }
     ]
   },
   "/transactions/height/:height": {
-    "target": "/transactions/height/1?page=1&limit=1&order=asc",
+    "target": "/transactions/height/1692000?page=1&limit=1",
     "response": {
       "resultSet": [
         {
-          "hash": "ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
-          "type": "CLASSIC",
-          "blockHeight": 1,
-          "blockHash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-          "timestamp": "2014-01-19T03:54:41.000Z",
-          "amount": "50000000000",
-          "version": 1,
+          "hash": "78bbb984d348d9ae62130196a73634e2eaef798491a6b7e625ab655bf0086b07",
+          "type": "COINBASE",
+          "blockHeight": 1692000,
+          "blockHash": "00000004305921d70580cc056e725fa3b5a1ef29d31c52c0ae752b88fae430c9",
+          "timestamp": "2026-12-29T10:07:04.000Z",
+          "amount": "673015835",
+          "version": 3,
           "vIn": [
             {
               "sequence": null,
@@ -200,25 +196,46 @@
           ],
           "vOut": [
             {
-              "value": 50000000000,
+              "value": 201904752,
               "number": 0,
-              "scriptPubKeyASM": "OP_PUSHBYTES_33 03a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41 OP_CHECKSIG",
-              "scriptPubKeyHex": "2103a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41ac",
-              "scriptPubKeyType": "nonstandard",
-              "address": "XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8",
-              "addresses": ["XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8"],
-              "spentTxId": "f2b0bf09187b2ec3709808871a074b963e0d76b0e84c898ff73e27a5caaad190",
-              "spentIndex": 288,
-              "spentHeight": 13751
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 6668a1db6b862d3b1da85900aaab2078d9dffba2 OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac",
+              "scriptPubKeyType": "pubkeyhash",
+              "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+              "addresses": ["GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"],
+              "spentTxId": "c09f0241e3ac41988c1c49c8924e185dcfb3074333b469a7762a1f61a941660e",
+              "spentIndex": 114,
+              "spentHeight": 1692105
+            },
+            {
+              "value": 471111083,
+              "number": 1,
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 a4ce2014be5d18a3106814bff0eea6b8c987da10 OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a914a4ce2014be5d18a3106814bff0eea6b8c987da1088ac",
+              "scriptPubKeyType": "pubkeyhash",
+              "address": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
+              "addresses": ["GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj"],
+              "spentTxId": null,
+              "spentIndex": null,
+              "spentHeight": null
             }
           ],
-          "confirmations": 2584710,
+          "confirmations": 523,
           "instantLock": null,
-          "chainLocked": true,
-          "size": 105,
+          "chainLocked": false,
+          "size": 224,
           "coinjoin": false,
           "multisig": false,
-          "extraPayload": null
+          "extraPayload": {
+            "version": 2,
+            "height": 1692000,
+            "merkleRootMNList": "9c2b0108dea48a64a2ebc078d602e2e62db6e09aa9fb64113eb60b998b51d294",
+            "merkleRootQuorums": "0000000000000000000000000000000000000000000000000000000000000000",
+            "bestCLHeightDiff": null,
+            "bestCLSignature": null,
+            "creditPoolBalance": null,
+            "merkleRootAssetUnlocks": null
+          }
         }
       ],
       "pagination": {
@@ -229,15 +246,15 @@
     }
   },
   "/transaction/:hash": {
-    "target": "/transaction/ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
+    "target": "/transaction/78bbb984d348d9ae62130196a73634e2eaef798491a6b7e625ab655bf0086b07",
     "response": {
-      "hash": "ef3ee42b51e2a19c4820ef182844a36db1201c61eb0dec5b42f84be4ad1a1ca7",
-      "type": "CLASSIC",
-      "blockHeight": 1,
-      "blockHash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-      "timestamp": "2014-01-19T03:54:41.000Z",
-      "amount": "50000000000",
-      "version": 1,
+      "hash": "78bbb984d348d9ae62130196a73634e2eaef798491a6b7e625ab655bf0086b07",
+      "type": "COINBASE",
+      "blockHeight": 1692000,
+      "blockHash": "00000004305921d70580cc056e725fa3b5a1ef29d31c52c0ae752b88fae430c9",
+      "timestamp": "2026-12-29T10:07:04.000Z",
+      "amount": "673015835",
+      "version": 3,
       "vIn": [
         {
           "sequence": null,
@@ -250,39 +267,60 @@
       ],
       "vOut": [
         {
-          "value": 50000000000,
+          "value": 201904752,
           "number": 0,
-          "scriptPubKeyASM": "OP_PUSHBYTES_33 03a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41 OP_CHECKSIG",
-          "scriptPubKeyHex": "2103a69850243c993c0645a6e8b38c774174174cc766cd3ec2140afd24d831b84c41ac",
-          "scriptPubKeyType": "nonstandard",
-          "address": "XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8",
-          "addresses": ["XtuVUju4Baaj7YXShQu4QbLLR7X2aw9Gc8"],
-          "spentTxId": "f2b0bf09187b2ec3709808871a074b963e0d76b0e84c898ff73e27a5caaad190",
-          "spentIndex": 288,
-          "spentHeight": 13751
+          "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 6668a1db6b862d3b1da85900aaab2078d9dffba2 OP_EQUALVERIFY OP_CHECKSIG",
+          "scriptPubKeyHex": "76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac",
+          "scriptPubKeyType": "pubkeyhash",
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+          "addresses": ["GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"],
+          "spentTxId": "c09f0241e3ac41988c1c49c8924e185dcfb3074333b469a7762a1f61a941660e",
+          "spentIndex": 114,
+          "spentHeight": 1692105
+        },
+        {
+          "value": 471111083,
+          "number": 1,
+          "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 a4ce2014be5d18a3106814bff0eea6b8c987da10 OP_EQUALVERIFY OP_CHECKSIG",
+          "scriptPubKeyHex": "76a914a4ce2014be5d18a3106814bff0eea6b8c987da1088ac",
+          "scriptPubKeyType": "pubkeyhash",
+          "address": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
+          "addresses": ["GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj"],
+          "spentTxId": null,
+          "spentIndex": null,
+          "spentHeight": null
         }
       ],
-      "confirmations": 2584710,
+      "confirmations": 523,
       "instantLock": null,
-      "chainLocked": true,
-      "size": 105,
+      "chainLocked": false,
+      "size": 224,
       "coinjoin": false,
       "multisig": false,
-      "extraPayload": null
+      "extraPayload": {
+        "version": 2,
+        "height": 1692000,
+        "merkleRootMNList": "9c2b0108dea48a64a2ebc078d602e2e62db6e09aa9fb64113eb60b998b51d294",
+        "merkleRootQuorums": "0000000000000000000000000000000000000000000000000000000000000000",
+        "bestCLHeightDiff": null,
+        "bestCLSignature": null,
+        "creditPoolBalance": null,
+        "merkleRootAssetUnlocks": null
+      }
     }
   },
   "/addresses": {
-    "target": "/addresses?page=1&limit=1&order=asc",
+    "target": "/addresses?page=1&limit=1&order=desc",
     "response": {
       "resultSet": [
         {
-          "address": "XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
-          "firstSeenBlock": "0000021c336214d5abcbb4390c5c23b2e24f526b8ac469f2f18803e759042d48",
+          "address": "GgTn7Rhm45esD9oAv44uzLLN42jA3wiTZX",
+          "firstSeenBlock": "0000001412ca4db739558eab46172c52973b861c6d2f26d4486dc08b113bbc9c",
           "firstSeenBlockTimestamp": null,
-          "firstSeenTx": "b1a9ba4c347c375377261a552690c3a44596c880b8700c47b9b2d31f5ec7e3c5",
-          "lastSeenBlock": "0000021c336214d5abcbb4390c5c23b2e24f526b8ac469f2f18803e759042d48",
+          "firstSeenTx": "e72847ba1d4891bad6f935032d19a4836757102c9061cca24b2f2a9783641d82",
+          "lastSeenBlock": "000000141d468833bca58b11b090b8c682463004709f1aa39af1979963c41813",
           "lastSeenBlockTimestamp": null,
-          "lastSeenTx": "b1a9ba4c347c375377261a552690c3a44596c880b8700c47b9b2d31f5ec7e3c5",
+          "lastSeenTx": "fb3e68ce74faa2d452bd3fbd86589a8296ec2b5990639aa6cf500ed5b2c5aa08",
           "txCount": null,
           "received": null,
           "sent": null,
@@ -292,7 +330,7 @@
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 162880880
+        "total": 1887
       }
     }
   },
@@ -301,147 +339,142 @@
     "response": {
       "resultSet": [
         {
-          "proTxHash": "80a2f9fc2dd08c31d8d3005bd415f824a6f845321ea901bfef1b4ddedce0d05b",
-          "address": "155.138.154.140:9999",
-          "payee": "XvcTUUgx3BLA9KH3VJw7tDc1PqAQWu7jUi",
+          "proTxHash": "92e602e694182a0047e63ac697fd1253ae6051acdb9e17bfe7528ecb09cb2a6e",
+          "address": "163.245.208.185:12455",
+          "payee": "GKJ2TYcaTUWL9YeQ1jztFcdRgSrwGC8KYW",
           "status": "ENABLED",
           "type": "Regular",
           "posPenaltyScore": 0,
           "consecutivePayments": 0,
           "lastPaidTime": "1970-01-01T00:00:00.000Z",
           "lastPaidBlock": 0,
-          "ownerAddress": "Xyt8nCUHVxPTd6MKNAKy6kFxGAommbjxDS",
-          "votingAddress": "Xyt8nCUHVxPTd6MKNAKy6kFxGAommbjxDS",
-          "collateralAddress": "XtdXBgdPDsVvzxn2amN3hjTYo9TyzwHaEK",
-          "pubKeyOperator": "9605bbe0e4784f7586b5c4fd5588da01cbd6195a2a75f473cab6a2b0123e9f6841a0e1f692aa91c73aae9b1dac6b5d1c",
-          "createdAt": "2026-11-08T01:04:12.388Z",
-          "updatedAt": "2026-11-08T20:47:28.256Z",
+          "ownerAddress": "GWqpzLknobZ8NjyJS6KNZSKn7ZNdxX1eux",
+          "votingAddress": "GWqpzLknobZ8NjyJS6KNZSKn7ZNdxX1eux",
+          "collateralAddress": "GMXLtjGvfo5VeR7XZk1uzvwJz4GUoBaGd2",
+          "pubKeyOperator": "0b94aec84a9ad651a3baf1e9271b72abd40c90d92f78b26bbd055cbacf7537ba2a0fbcb82414361bc01e7e12d8e04a4f",
+          "createdAt": "2026-12-30T17:05:24.244Z",
+          "updatedAt": "2026-12-30T17:11:36.049Z",
           "geoIpInfo": {
-            "ipv4": "155.138.154.140",
-            "countryCode": "CA",
-            "city": "Toronto (Old Toronto)",
-            "latitude": 43.654300689697266,
-            "longitude": -79.36060333251953
+            "ipv4": "163.245.208.185",
+            "countryCode": "US",
+            "city": "Secaucus",
+            "latitude": 40.78239822387695,
+            "longitude": -74.07109832763672
           },
-          "outpoint": null,
-          "platformNodeId": null,
-          "platformP2PPort": null,
-          "platformHTTPPort": null
+          "outpoint": "148005cea196d37100d463a173f0afcd6ea1182de34ee7d04d4d8c85073d5fdc-1",
+          "shares": []
         }
       ],
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 3206
+        "total": 3259
       }
     }
   },
   "/masternodes/stats": {
     "target": "/masternodes/stats",
     "response": {
-      "total": 3206,
-      "evo": 402,
-      "regular": 2804,
-      "evoDisabled": 16,
-      "evoEnabled": 386,
-      "regularDisabled": 1006,
-      "regularEnabled": 1798,
-      "requiredProposalVotes": 335
+      "total": 3259,
+      "regular": 3259,
+      "regularDisabled": 593,
+      "regularEnabled": 2666,
+      "requiredProposalVotes": 266
     }
   },
   "/masternode/:proTxHash/transactions": {
-    "target": "/masternode/80a2f9fc2dd08c31d8d3005bd415f824a6f845321ea901bfef1b4ddedce0d05b/transactions?page=1&limit=1&order=asc",
+    "target": "/masternode/92e602e694182a0047e63ac697fd1253ae6051acdb9e17bfe7528ecb09cb2a6e/transactions?page=1&limit=1",
     "response": {
       "resultSet": [
         {
-          "hash": "8eafd8c0176a916eb976df5e396e25d725bd06f0a954e7d9ab796a04e6a6fc0f",
-          "type": "CLASSIC",
-          "blockHeight": 577725,
-          "blockHash": "0000000000013f6d923aa4c354bed0a2bfbceeb60f5df89392af298d89f69faf",
-          "timestamp": "2016-11-27T22:06:51.000Z",
-          "amount": "100490638017",
-          "version": 1,
+          "hash": "892673234e4e590508d4a6dbb4a0c8582ef661991c035a31c78e5d3793574550",
+          "type": "COINBASE",
+          "blockHeight": 1660667,
+          "blockHash": "000000061c1faf8d41b6efd09718acb49d80c02987c9f01e720a6444319f773a",
+          "timestamp": "2026-10-13T13:06:08.000Z",
+          "amount": "734199093",
+          "version": 3,
           "vIn": [
             {
               "sequence": null,
               "scriptSigASM": null,
-              "prevTxHash": "4e82deb2fce5368d6b5892fab9eb0650e8e74fa3607c8f3583cfbd856523542a",
-              "vOutIndex": 1,
-              "address": "Xsnx7tUGavWzq6dmx5jmM9VPVLk193JztD",
-              "amount": "100001000"
-            },
-            {
-              "sequence": null,
-              "scriptSigASM": null,
-              "prevTxHash": "4e82deb2fce5368d6b5892fab9eb0650e8e74fa3607c8f3583cfbd856523542a",
-              "vOutIndex": 2,
-              "address": "XpCbRCEcPefKY39HLqnWjHXX8QDitgAtxV",
-              "amount": "100001000"
+              "prevTxHash": null,
+              "vOutIndex": null,
+              "address": null,
+              "amount": null
             }
           ],
           "vOut": [
             {
-              "value": 490638017,
+              "value": 220259729,
               "number": 0,
-              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 2a5f6fbe1e6ac60e26e135d1c3069e5cd78913dd OP_EQUALVERIFY OP_CHECKSIG",
-              "scriptPubKeyHex": "76a9142a5f6fbe1e6ac60e26e135d1c3069e5cd78913dd88ac",
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 6668a1db6b862d3b1da85900aaab2078d9dffba2 OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac",
               "scriptPubKeyType": "pubkeyhash",
-              "address": "XeYtYMVvg9o5SLxG7nwtMx5CWSYDZzRk8f",
-              "addresses": ["XeYtYMVvg9o5SLxG7nwtMx5CWSYDZzRk8f"],
-              "spentTxId": "903f559f01b4655b01237fcc7e3a73e2f23286c182bb004b84e0ed8e4a096053",
-              "spentIndex": 16,
-              "spentHeight": 614307
+              "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+              "addresses": ["GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"],
+              "spentTxId": "f0e1f5d08d830427a0abbdca9a495fb7cdeaf658a9a7203a697d413e0de84864",
+              "spentIndex": 51,
+              "spentHeight": 1660848
             },
             {
-              "value": 100000000000,
+              "value": 513939364,
               "number": 1,
-              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 fe6d9d930b0c8e63cf1e3e98b42c31f8f7dfc140 OP_EQUALVERIFY OP_CHECKSIG",
-              "scriptPubKeyHex": "76a914fe6d9d930b0c8e63cf1e3e98b42c31f8f7dfc14088ac",
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 0fe7fbf137b4fc7d5960ebbfbb112a5ee76f7cfc OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a9140fe7fbf137b4fc7d5960ebbfbb112a5ee76f7cfc88ac",
               "scriptPubKeyType": "pubkeyhash",
-              "address": "Xyt8nCUHVxPTd6MKNAKy6kFxGAommbjxDS",
-              "addresses": ["Xyt8nCUHVxPTd6MKNAKy6kFxGAommbjxDS"],
-              "spentTxId": "331353bd10f94c2c56a595afd01cab2f55bdc50eb0e8aeab1a411d5157ee662b",
-              "spentIndex": 0,
-              "spentHeight": 811445
+              "address": "GKJ2TYcaTUWL9YeQ1jztFcdRgSrwGC8KYW",
+              "addresses": ["GKJ2TYcaTUWL9YeQ1jztFcdRgSrwGC8KYW"],
+              "spentTxId": "148005cea196d37100d463a173f0afcd6ea1182de34ee7d04d4d8c85073d5fdc",
+              "spentIndex": 99,
+              "spentHeight": 1690652
             }
           ],
-          "confirmations": 2006986,
+          "confirmations": 31856,
           "instantLock": null,
-          "chainLocked": true,
-          "size": 36659,
+          "chainLocked": false,
+          "size": 224,
           "coinjoin": false,
           "multisig": false,
-          "extraPayload": null
+          "extraPayload": {
+            "version": 2,
+            "height": 1660667,
+            "merkleRootMNList": "3db0df06e9f63ef1becfabe59efb240525fa2ec0e728d1c5e8a34b3f16d80572",
+            "merkleRootQuorums": "0000000000000000000000000000000000000000000000000000000000000000",
+            "bestCLHeightDiff": null,
+            "bestCLSignature": null,
+            "creditPoolBalance": null,
+            "merkleRootAssetUnlocks": null
+          }
         }
       ],
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 919
+        "total": 23
       }
-    },
-    "excerpt": true
+    }
   },
   "/masternode/:proTxHash/votes": {
-    "target": "/masternode/80a2f9fc2dd08c31d8d3005bd415f824a6f845321ea901bfef1b4ddedce0d05b/votes",
+    "target": "/masternode/92e602e694182a0047e63ac697fd1253ae6051acdb9e17bfe7528ecb09cb2a6e/votes",
     "response": []
   },
   "/price/:currency": {
     "target": "/price/usd",
     "response": {
-      "usd": 30.26
+      "usd": 0.00033266
     }
   },
   "/price/:currency/chart": {
     "target": "/price/usd/chart",
     "response": [
       {
-        "timestamp": 1796551200,
-        "value": 28.601182492515584
+        "timestamp": 1798567200,
+        "value": 0.00033133
       },
       {
-        "timestamp": 1796554800,
-        "value": 28.89402725564151
+        "timestamp": 1798570800,
+        "value": 0.00033416
       }
     ],
     "excerpt": true
@@ -449,19 +482,19 @@
   "/marketcap/:currency": {
     "target": "/marketcap/usd",
     "response": {
-      "usd": 389508177.34481514
+      "usd": 6196.863986811929
     }
   },
   "/marketcap/:currency/chart": {
     "target": "/marketcap/usd/chart",
     "response": [
       {
-        "timestamp": 1796551200,
-        "value": 368053073.736233
+        "timestamp": 1798567200,
+        "value": 6172.088452926101
       },
       {
-        "timestamp": 1796554800,
-        "value": 371821533.84183395
+        "timestamp": 1798570800,
+        "value": 6224.806318262113
       }
     ],
     "excerpt": true
@@ -469,37 +502,36 @@
   "/volume/:currency": {
     "target": "/volume/usd",
     "response": {
-      "usd": 41877071.86126952
+      "usd": 5.451355
     }
   },
   "/volume/:currency/chart": {
     "target": "/volume/usd/chart",
     "response": [
       {
-        "timestamp": 1796551200,
-        "value": 44116611.85196796
+        "timestamp": 1798567200,
+        "value": 0.2929921640230929
       },
       {
-        "timestamp": 1796554800,
-        "value": 44970020.586438335
+        "timestamp": 1798570800,
+        "value": 0.25113805947317697
       }
     ],
     "excerpt": true
   },
   "/search": {
-    "target": "/search?query=1",
+    "target": "/search?query=1692000",
     "response": {
       "block": {
-        "height": 1,
-        "hash": "000007d91d1254d60e2dd1ae580383070a4ddffa4c64c2eeb4a2f9ecc0414343",
-        "version": 2,
-        "timestamp": "2014-01-19T03:54:41.000Z",
+        "height": 1692000,
+        "hash": "00000004305921d70580cc056e725fa3b5a1ef29d31c52c0ae752b88fae430c9",
+        "version": 536870912,
+        "timestamp": "2026-12-29T10:07:04.000Z",
         "txCount": 1,
-        "size": 186,
-        "creditPoolBalance": null,
-        "difficulty": 0.000244140625,
-        "previousBlockHash": "00000ffd590b1485b3caadc19b22e6379c733355108f107a430458cdf3407ab6",
-        "nonce": "128987",
+        "size": 305,
+        "difficulty": 0.08666575859483377,
+        "previousBlockHash": "0000000b762c602506ea4bf7b9cd737fb3626a89393cd8f5909a7dd8b8007263",
+        "nonce": "1713688320",
         "confirmations": null,
         "superblock": null,
         "fees": null
@@ -509,297 +541,117 @@
       "address": null
     }
   },
-  "/governance/proposal/:hash": {
-    "target": "/governance/proposal/a5465cdb6caf234cc9b8b776b1e3b60f319367504527e80a669bf41811419901",
-    "response": {
-      "dataHex": "7b22656e645f65706f6368223a313830313532323432362c226e616d65223a22446173682d5061792d6e616d652d726567697374726174696f6e2d72756c6573222c227061796d656e745f61646472657373223a225864576b6d464b4e6f73517653316950646f663753566d6535476432474473613632222c227061796d656e745f616d6f756e74223a312c2273746172745f65706f6368223a313739383934363934362c2274797065223a312c2275726c223a2268747470733a2f2f7777772e6461736863656e7472616c2e6f72672f702f646173687061792d6e616d652d7265672d6d6574686f64227d",
-      "endEpoch": 1801522426,
-      "startEpoch": 1798946946,
-      "name": "Dash-Pay-name-registration-rules",
-      "paymentAddress": "XdWkmFKNosQvS1iPdof7SVme5Gd2GDsa62",
-      "paymentAmount": 1,
-      "type": 1,
-      "url": "https://www.dashcentral.org/p/dashpay-name-reg-method",
-      "hash": "a5465cdb6caf234cc9b8b776b1e3b60f319367504527e80a669bf41811419901",
-      "collateralHash": "f64341933c383620eb01d3eb8dccebf6400490a03b1cf0a7d2700747d8a4163b",
-      "objectType": "Proposal",
-      "creationTime": "2026-09-09T14:06:16.000Z",
-      "absoluteYesCount": 287,
-      "yesCount": 377,
-      "noCount": 90,
-      "abstainCount": 33,
-      "localValidity": true,
-      "isValidReason": "",
-      "enoughVotes": false,
-      "enoughFunds": null,
-      "fundingResult": {
-        "absoluteYesCount": 287,
-        "yesCount": 377,
-        "noCount": 90,
-        "abstainCount": 33
-      },
-      "deleteResult": {
-        "absoluteYesCount": 0,
-        "yesCount": 0,
-        "noCount": 0,
-        "abstainCount": 0
-      },
-      "endorsedResult": {
-        "absoluteYesCount": 0,
-        "yesCount": 0,
-        "noCount": 0,
-        "abstainCount": 0
-      },
-      "votes": [
-        {
-          "outpoint": "0a2f9ce777614f3e121de1ea8b1507cce131748c46dc4af5b59fd325c6f9b900-1",
-          "proTxHash": "5aa947b01c55a57e3115886eae08d5e23fe50e2edc8142003f4d0329d9c4a9f1",
-          "time": "2026-09-17T14:35:18.000Z",
-          "outcome": "yes",
-          "signal": "funding"
-        },
-        {
-          "outpoint": "d74442e1ae9662f2a8e9d78c4bd9a32e2c3378f769223c1cb6403245e4455701-1",
-          "proTxHash": "0505613f4db057b922a096c6b78f3fb001f5bb119646972e8d6850da569cfe2f",
-          "time": "2026-10-18T00:14:20.000Z",
-          "outcome": "yes",
-          "signal": "funding"
-        }
-      ]
-    },
-    "excerpt": true
-  },
-  "/governance/proposal/:hash/votes/chart": {
-    "target": "/governance/proposal/a5465cdb6caf234cc9b8b776b1e3b60f319367504527e80a669bf41811419901/votes/chart?intervals_count=2",
-    "response": [
-      {
-        "timestamp": "2026-12-07T09:40:53.287Z",
-        "data": {
-          "yes": 0,
-          "no": 0,
-          "abstain": 0
-        }
-      },
-      {
-        "timestamp": "2026-12-07T10:10:53.287Z",
-        "data": {
-          "yes": 0,
-          "no": 0,
-          "abstain": 0
-        }
-      }
-    ]
-  },
-  "/governance/proposals": {
-    "target": "/governance/proposals",
-    "response": [
-      {
-        "dataHex": "7b22656e645f65706f6368223a313830313532323432362c226e616d65223a22446173682d5061792d6e616d652d726567697374726174696f6e2d72756c6573222c227061796d656e745f61646472657373223a225864576b6d464b4e6f73517653316950646f663753566d6535476432474473613632222c227061796d656e745f616d6f756e74223a312c2273746172745f65706f6368223a313739383934363934362c2274797065223a312c2275726c223a2268747470733a2f2f7777772e6461736863656e7472616c2e6f72672f702f646173687061792d6e616d652d7265672d6d6574686f64227d",
-        "endEpoch": 1801522426,
-        "startEpoch": 1798946946,
-        "name": "Dash-Pay-name-registration-rules",
-        "paymentAddress": "XdWkmFKNosQvS1iPdof7SVme5Gd2GDsa62",
-        "paymentAmount": 1,
-        "type": 1,
-        "url": "https://www.dashcentral.org/p/dashpay-name-reg-method",
-        "hash": "a5465cdb6caf234cc9b8b776b1e3b60f319367504527e80a669bf41811419901",
-        "collateralHash": "f64341933c383620eb01d3eb8dccebf6400490a03b1cf0a7d2700747d8a4163b",
-        "objectType": "Proposal",
-        "creationTime": "2026-09-09T14:06:16.000Z",
-        "absoluteYesCount": 287,
-        "yesCount": 377,
-        "noCount": 90,
-        "abstainCount": 33,
-        "localValidity": null,
-        "isValidReason": "",
-        "enoughVotes": false,
-        "enoughFunds": true,
-        "fundingResult": null,
-        "deleteResult": null,
-        "endorsedResult": null,
-        "votes": null
-      },
-      {
-        "dataHex": "7b22656e645f65706f6368223a313739383938343131342c226e616d65223a226b7776672d636f72652d6f63743236222c227061796d656e745f61646472657373223a22376d5579617537354154793163364c6f5a6547334435376a4b426b523469484a6b45222c227061796d656e745f616d6f756e74223a3130352c2273746172745f65706f6368223a313739313235373637342c2274797065223a312c2275726c223a2268747470733a2f2f7777772e6461736863656e7472616c2e6f72672f702f6b7776672d636f72652d6f63743236227d",
-        "endEpoch": 1798984114,
-        "startEpoch": 1791257674,
-        "name": "kwvg-core-oct26",
-        "paymentAddress": "7mUyau75ATy1c6LoZeG3D57jKBkR4iHJkE",
-        "paymentAmount": 105,
-        "type": 1,
-        "url": "https://www.dashcentral.org/p/kwvg-core-oct26",
-        "hash": "e7d9d690cd7b4db2872ecff329b7d665d00fb68f5742bfc98ed98b4c1e0e7f03",
-        "collateralHash": "e00eac962e2d35709588e59ead901e80566d29fd190b135f1e103ae059a73163",
-        "objectType": "Proposal",
-        "creationTime": "2026-10-05T17:14:33.000Z",
-        "absoluteYesCount": 435,
-        "yesCount": 468,
-        "noCount": 33,
-        "abstainCount": 0,
-        "localValidity": null,
-        "isValidReason": "",
-        "enoughVotes": true,
-        "enoughFunds": true,
-        "fundingResult": null,
-        "deleteResult": null,
-        "endorsedResult": null,
-        "votes": null
-      }
-    ],
-    "excerpt": true
-  },
   "/transactions/mempool": {
     "target": "/transactions/mempool?page=1&limit=1&order=asc",
     "response": {
+      "resultSet": [],
+      "pagination": {
+        "page": "1",
+        "limit": "1",
+        "total": -1
+      }
+    }
+  },
+  "/address/:address": {
+    "target": "/address/GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
+    "response": {
+      "address": "GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
+      "firstSeenBlock": "00000004fffda02250f6ca385eb2b49b1ee616f7c7a83e534adf15285c577d1d",
+      "firstSeenBlockTimestamp": "2026-10-28T12:10:23.000Z",
+      "firstSeenTx": "7b0f6742f02653118e24cd143feb3bcff8a97e194a10485dda16844b6a6f1096",
+      "lastSeenBlock": "0000000096bb91ee05d321632ceefe909eea497566c831141cc3a931fa968d53",
+      "lastSeenBlockTimestamp": "2026-11-04T03:12:49.000Z",
+      "lastSeenTx": "1b62d3f19febadbbbf1c31f977c99a13459e9d7489522e58a9cb6c3901da47f7",
+      "txCount": 4,
+      "received": "1027878728",
+      "sent": "1027878728",
+      "balance": "0"
+    }
+  },
+  "/address/:address/transactions": {
+    "target": "/address/GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64/transactions?page=1&limit=1",
+    "response": {
       "resultSet": [
         {
-          "hash": "bb9a4171b6e6a7af3c7cfd104143a0a8af40df0c256243eccf118f11a230ab74",
-          "type": "PROVIDER_UPDATE_SERVICE",
-          "blockHeight": null,
-          "blockHash": null,
-          "timestamp": null,
-          "amount": "99615",
+          "hash": "7b0f6742f02653118e24cd143feb3bcff8a97e194a10485dda16844b6a6f1096",
+          "type": "COINBASE",
+          "blockHeight": 1666141,
+          "blockHash": "00000004fffda02250f6ca385eb2b49b1ee616f7c7a83e534adf15285c577d1d",
+          "timestamp": "2026-10-28T12:10:23.000Z",
+          "amount": "734199093",
           "version": 3,
           "vIn": [
             {
               "sequence": null,
               "scriptSigASM": null,
-              "prevTxHash": "5155826a460c11f96e404d8e7a9daddfe096a1c141521fbdfa0ecc5f1fa621ce",
-              "vOutIndex": 61,
-              "address": "XqLMUj99vdQvgMhGQQLb8KvLxPfNjudtug",
-              "amount": "100000"
+              "prevTxHash": null,
+              "vOutIndex": null,
+              "address": null,
+              "amount": null
             }
           ],
           "vOut": [
             {
-              "value": 99615,
+              "value": 220259729,
               "number": 0,
-              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 a0a9e61ceba903ba19bea41c456715ff700b14ac OP_EQUALVERIFY OP_CHECKSIG",
-              "scriptPubKeyHex": "76a914a0a9e61ceba903ba19bea41c456715ff700b14ac88ac",
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 6668a1db6b862d3b1da85900aaab2078d9dffba2 OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a9146668a1db6b862d3b1da85900aaab2078d9dffba288ac",
               "scriptPubKeyType": "pubkeyhash",
-              "address": "XqLMUj99vdQvgMhGQQLb8KvLxPfNjudtug",
-              "addresses": ["XqLMUj99vdQvgMhGQQLb8KvLxPfNjudtug"],
-              "spentTxId": null,
-              "spentIndex": null,
-              "spentHeight": null
+              "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
+              "addresses": ["GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR"],
+              "spentTxId": "674b82fe6f376c2be7f84149664387f5ea13e2acb41094768ec777a8b8b4ca33",
+              "spentIndex": 193,
+              "spentHeight": 1666367
+            },
+            {
+              "value": 513939364,
+              "number": 1,
+              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 532a98dd273cbc7960a29b51a37aaa357282b82a OP_EQUALVERIFY OP_CHECKSIG",
+              "scriptPubKeyHex": "76a914532a98dd273cbc7960a29b51a37aaa357282b82a88ac",
+              "scriptPubKeyType": "pubkeyhash",
+              "address": "GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
+              "addresses": ["GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64"],
+              "spentTxId": "e3e966d40b1c3002df594e3aab6e2b5b4b33424a352bd6f0435a989707615db8",
+              "spentIndex": 33,
+              "spentHeight": 1668846
             }
           ],
-          "confirmations": null,
+          "confirmations": 26382,
           "instantLock": null,
           "chainLocked": false,
-          "size": 375,
+          "size": 224,
           "coinjoin": false,
           "multisig": false,
-          "extraPayload": null
-        }
-      ],
-      "pagination": {
-        "page": "1",
-        "limit": "1",
-        "total": 27
-      }
-    }
-  },
-  "/address/:address": {
-    "target": "/address/XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
-    "response": {
-      "address": "XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
-      "firstSeenBlock": "0000021c336214d5abcbb4390c5c23b2e24f526b8ac469f2f18803e759042d48",
-      "firstSeenBlockTimestamp": "2014-01-19T04:40:19.000Z",
-      "firstSeenTx": "b1a9ba4c347c375377261a552690c3a44596c880b8700c47b9b2d31f5ec7e3c5",
-      "lastSeenBlock": "0000021c336214d5abcbb4390c5c23b2e24f526b8ac469f2f18803e759042d48",
-      "lastSeenBlockTimestamp": "2014-01-19T04:40:19.000Z",
-      "lastSeenTx": "b1a9ba4c347c375377261a552690c3a44596c880b8700c47b9b2d31f5ec7e3c5",
-      "txCount": 2,
-      "received": "100000000",
-      "sent": "100000000",
-      "balance": "0"
-    }
-  },
-  "/address/:address/transactions": {
-    "target": "/address/XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u/transactions?page=1&limit=1&order=asc",
-    "response": {
-      "resultSet": [
-        {
-          "hash": "b1a9ba4c347c375377261a552690c3a44596c880b8700c47b9b2d31f5ec7e3c5",
-          "type": "CLASSIC",
-          "blockHeight": 1148,
-          "blockHash": "0000021c336214d5abcbb4390c5c23b2e24f526b8ac469f2f18803e759042d48",
-          "timestamp": "2014-01-19T04:40:19.000Z",
-          "amount": "1000000000000",
-          "version": 1,
-          "vIn": [
-            {
-              "sequence": null,
-              "scriptSigASM": null,
-              "prevTxHash": "bc3d60a1ffeff6a2e09f0b7f81d52260fdbb30ba89d0f8c371de4711b554c31d",
-              "vOutIndex": 0,
-              "address": null,
-              "amount": "50000000000"
-            },
-            {
-              "sequence": null,
-              "scriptSigASM": null,
-              "prevTxHash": "bd5bf8f1b62add6c9ee7a5425f89015cf093ac65d5e5481a455f5f706beb2152",
-              "vOutIndex": 0,
-              "address": null,
-              "amount": "50000000000"
-            }
-          ],
-          "vOut": [
-            {
-              "value": 100000000,
-              "number": 0,
-              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 b4ccdeffe9a56b84fe28a8830fe49f5b5daeeb28 OP_EQUALVERIFY OP_CHECKSIG",
-              "scriptPubKeyHex": "76a914b4ccdeffe9a56b84fe28a8830fe49f5b5daeeb2888ac",
-              "scriptPubKeyType": "pubkeyhash",
-              "address": "XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
-              "addresses": ["XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u"],
-              "spentTxId": "9b64de1bfb148c72a7695affd0fa63b3d47546a3f8a6230b756eacc49db39188",
-              "spentIndex": 0,
-              "spentHeight": 1279
-            },
-            {
-              "value": 999900000000,
-              "number": 1,
-              "scriptPubKeyASM": "OP_DUP OP_HASH160 OP_PUSHBYTES_20 8ed8fffb55da1fed6267afa87b500458c99e32c8 OP_EQUALVERIFY OP_CHECKSIG",
-              "scriptPubKeyHex": "76a9148ed8fffb55da1fed6267afa87b500458c99e32c888ac",
-              "scriptPubKeyType": "pubkeyhash",
-              "address": "Xoi9jutn8qbtxvd2V3xqqSQnpdqPrCzP1K",
-              "addresses": ["Xoi9jutn8qbtxvd2V3xqqSQnpdqPrCzP1K"],
-              "spentTxId": "153b4041273faf5f7c47b21f5f080688eb62efb99d4fa2c2c99a745bb02d0809",
-              "spentIndex": 9,
-              "spentHeight": 8022
-            }
-          ],
-          "confirmations": 2583563,
-          "instantLock": null,
-          "chainLocked": true,
-          "size": 2358,
-          "coinjoin": false,
-          "multisig": false,
-          "extraPayload": null
+          "extraPayload": {
+            "version": 2,
+            "height": 1666141,
+            "merkleRootMNList": "b8e893d1dc3458b66d3bb13ac5876d41d96372916b85705defb52a689dda9346",
+            "merkleRootQuorums": "0000000000000000000000000000000000000000000000000000000000000000",
+            "bestCLHeightDiff": null,
+            "bestCLSignature": null,
+            "creditPoolBalance": null,
+            "merkleRootAssetUnlocks": null
+          }
         }
       ],
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 2
+        "total": 4
       }
-    },
-    "excerpt": true
+    }
   },
   "/address/:address/balance/chart": {
-    "target": "/address/XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u/balance/chart?intervals_count=2",
+    "target": "/address/GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64/balance/chart?intervals_count=2",
     "response": [
       {
-        "timestamp": "2026-12-07T09:40:56.362Z",
+        "timestamp": "2026-12-30T16:11:49.097Z",
         "data": {
           "balance": "0"
         }
       },
       {
-        "timestamp": "2026-12-07T10:10:56.362Z",
+        "timestamp": "2026-12-30T16:41:49.097Z",
         "data": {
           "balance": "0"
         }
@@ -807,7 +659,7 @@
     ]
   },
   "/address/:address/utxo": {
-    "target": "/address/XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u/utxo?page=1&limit=1&order=asc",
+    "target": "/address/GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64/utxo?page=1&limit=1",
     "response": {
       "resultSet": [],
       "pagination": {
@@ -818,51 +670,51 @@
     }
   },
   "/addresses/info": {
-    "target": "/addresses/info?addresses=XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
+    "target": "/addresses/info?addresses=GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
     "response": [
       {
-        "address": "XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
+        "address": "GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
         "balance": "0",
-        "txCount": 2
+        "txCount": 4
       }
     ]
   },
   "/addresses/utxo": {
-    "target": "/addresses/utxo?addresses=XsAptUZUmtL8onHcuJSvGM8MyvR7QCpw9u",
+    "target": "/addresses/utxo?addresses=GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
     "response": []
   },
   "/addresses/chart": {
     "target": "/addresses/chart?intervals_count=2",
     "response": [
       {
-        "timestamp": "2026-11-07T10:40:58.642Z",
+        "timestamp": "2026-11-30T17:11:49.116Z",
         "data": {
-          "newAddresses": 6921,
-          "totalAddresses": 6921
+          "newAddresses": 39,
+          "totalAddresses": 1848
         }
       },
       {
-        "timestamp": "2026-11-22T10:40:58.642Z",
+        "timestamp": "2026-12-15T17:11:49.116Z",
         "data": {
-          "newAddresses": 7893,
-          "totalAddresses": 14814
+          "newAddresses": 39,
+          "totalAddresses": 1887
         }
       }
     ]
   },
   "/addresses/activity": {
-    "target": "/addresses/activity?page=1&limit=1&order=asc",
+    "target": "/addresses/activity?page=1&limit=1&order=desc",
     "response": {
       "resultSet": [
         {
-          "address": "Xv3sAU5uV3sQeSFqeBJcQf4G48mmypM8fx",
+          "address": "GTBQgfqDvYtySrA1fbXUZGWstzvvjBqeHR",
           "firstSeenBlock": null,
           "firstSeenBlockTimestamp": null,
           "firstSeenTx": null,
           "lastSeenBlock": null,
           "lastSeenBlockTimestamp": null,
           "lastSeenTx": null,
-          "txCount": 1,
+          "txCount": 378,
           "received": null,
           "sent": null,
           "balance": null
@@ -871,58 +723,58 @@
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 37073
+        "total": 226
       }
     }
   },
   "/governance/proposals/stats": {
     "target": "/governance/proposals/stats",
     "response": {
-      "active": 25,
-      "previousActive": 24
+      "active": 0,
+      "previousActive": 0
     }
   },
   "/governance/budget": {
     "target": "/governance/budget",
     "response": {
-      "totalBudget": 6828.2637816,
-      "totalProposals": 27,
-      "totalRequested": 9326,
-      "enoughVotesTotal": 431,
-      "enoughVotesCount": 6,
-      "enoughFundsTotal": 3626,
-      "enoughFundsCount": 26,
-      "enoughVotesAndFundsTotal": 431,
-      "enoughVotesAndFundsCount": 6,
-      "remainingAllPass": -2497.7362184000003,
-      "remainingEnoughVotes": 6397.2637816,
-      "remainingEnoughVotesAndFunds": 6397.2637816,
-      "requiredVotes": 335,
-      "votingDeadline": "2026-12-17T21:36:45.545Z"
+      "totalBudget": 12921.9039936,
+      "totalProposals": 0,
+      "totalRequested": 0,
+      "enoughVotesTotal": 0,
+      "enoughVotesCount": 0,
+      "enoughFundsTotal": 0,
+      "enoughFundsCount": 0,
+      "enoughVotesAndFundsTotal": 0,
+      "enoughVotesAndFundsCount": 0,
+      "remainingAllPass": 12921.9039936,
+      "remainingEnoughVotes": 12921.9039936,
+      "remainingEnoughVotesAndFunds": 12921.9039936,
+      "requiredVotes": 266,
+      "votingDeadline": "2027-01-01T07:16:44.640Z"
     }
   },
   "/chain/deployments": {
     "target": "/chain/deployments",
     "response": {
-      "hash": "000000000000001ebdcc25e19d5da4c4b920eb0d663cc9ecc32a7eafe2e62273",
-      "height": 2584710,
+      "hash": "000000141d468833bca58b11b090b8c682463004709f1aa39af1979963c41813",
+      "height": 1692522,
       "deployments": [
         {
-          "id": "bip34",
-          "type": "buried",
+          "id": "csv",
+          "type": "bip9",
           "active": true,
-          "height": 951,
-          "status": null,
-          "since": null,
+          "height": null,
+          "status": "active",
+          "since": 6048,
           "ehfHeight": null
         },
         {
-          "id": "bip66",
-          "type": "buried",
+          "id": "dip0001",
+          "type": "bip9",
           "active": true,
-          "height": 245817,
-          "status": null,
-          "since": null,
+          "height": null,
+          "status": "active",
+          "since": 124992,
           "ehfHeight": null
         }
       ]
@@ -933,61 +785,55 @@
     "target": "/chain/stats",
     "response": {
       "chain": "main",
-      "sizeOnDisk": 51259827950,
-      "difficulty": 131442856.676106,
-      "blockTime": 154210,
-      "transactionsPerSecond": 0.12,
-      "transactionsPerMinute": 6.94,
-      "latestHeight": 2584710,
-      "hashRate": "3015763674403302",
-      "mempoolSize": 37,
-      "nextSuperblockHeight": 2592096,
-      "latestSuperblockHeight": 2575480,
-      "blockSubsidy": 164378041,
-      "blockFees": 71714,
-      "peakHashRate": "7543348776040820",
-      "peakHashRateTimestamp": "2020-09-05T00:00:00.000Z"
+      "sizeOnDisk": 2274139254,
+      "difficulty": 0.01473838937189745,
+      "blockTime": 816631,
+      "transactionsPerSecond": 0,
+      "transactionsPerMinute": 0.11,
+      "latestHeight": 1692522,
+      "hashRate": "1101682",
+      "mempoolSize": 0,
+      "nextSuperblockHeight": 1693440,
+      "latestSuperblockHeight": 1676160,
+      "blockSubsidy": 673015835,
+      "blockFees": 0,
+      "peakHashRate": "7407950",
+      "peakHashRateTimestamp": "2026-12-05T00:00:00.000Z"
     }
   },
   "/chain/stats/chart": {
     "target": "/chain/stats/chart?intervals_count=2",
     "response": [
       {
-        "timestamp": "2026-11-07T10:41:15.137Z",
+        "timestamp": "2026-11-30T17:11:49.160Z",
         "data": {
-          "hashRate": "3037960739378955",
-          "difficulty": 111480012.06747477,
-          "transactionsPerSecond": 0.13,
-          "creditPoolBalance": 40044.77929317,
-          "fees": 351169944,
-          "feesPerBlock": 42706,
-          "coinjoinAmount": 10341122410190,
-          "masternodes": 2623,
-          "masternodesEnabled": 1746,
-          "evonodes": 376,
-          "evonodesEnabled": 361,
-          "peers": 2424,
-          "utxoCount": 4516649,
-          "utxoAmount": 1290600226678346
+          "hashRate": "6538122",
+          "difficulty": 0.180184769504369,
+          "transactionsPerSecond": 0.01,
+          "fees": 2271826,
+          "feesPerBlock": 356,
+          "coinjoinAmount": 0,
+          "masternodes": 3256,
+          "masternodesEnabled": 2663,
+          "peers": null,
+          "utxoCount": null,
+          "utxoAmount": null
         }
       },
       {
-        "timestamp": "2026-11-22T10:41:15.137Z",
+        "timestamp": "2026-12-15T17:11:49.160Z",
         "data": {
-          "hashRate": "2830448826024632",
-          "difficulty": 103915771.71218891,
-          "transactionsPerSecond": 0.13,
-          "creditPoolBalance": 91415.96109052,
-          "fees": 2864163872,
-          "feesPerBlock": 348481,
-          "coinjoinAmount": 21245770855584,
-          "masternodes": 2637,
-          "masternodesEnabled": 1726,
-          "evonodes": 361,
-          "evonodesEnabled": 348,
-          "peers": 2428,
-          "utxoCount": 24766354,
-          "utxoAmount": 1286821428656126
+          "hashRate": "4228022",
+          "difficulty": 0.11169677367861833,
+          "transactionsPerSecond": 0.01,
+          "fees": 13298202,
+          "feesPerBlock": 2194,
+          "coinjoinAmount": 0,
+          "masternodes": 3259,
+          "masternodesEnabled": 2666,
+          "peers": 34,
+          "utxoCount": 1128162,
+          "utxoAmount": 1862824115726375
         }
       }
     ]
@@ -997,29 +843,29 @@
     "response": {
       "resultSet": [
         {
-          "address": "54.187.214.128:9999",
-          "host": "54.187.214.128",
-          "port": 9999,
+          "address": "203.0.113.10:12455",
+          "host": "203.0.113.10",
+          "port": 12455,
           "available": false,
           "protocolVersion": null,
           "services": null,
           "userAgent": null,
           "startHeight": null,
-          "lastSeen": "2024-11-24T05:39:25.000Z",
-          "probedAt": "2026-12-07T09:52:49.000Z",
+          "lastSeen": "2021-06-25T12:24:43.000Z",
+          "probedAt": "2026-12-30T17:07:28.000Z",
           "geo": {
-            "ipv4": "54.187.214.128",
-            "countryCode": "US",
-            "city": "Boardman",
-            "latitude": 45.839900970458984,
-            "longitude": -119.70099639892578
+            "ipv4": "203.0.113.10",
+            "countryCode": "DE",
+            "city": "Nuremberg",
+            "latitude": 49.45429992675781,
+            "longitude": 11.074600219726562
           }
         }
       ],
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 10188
+        "total": 157
       }
     }
   },
@@ -1028,14 +874,14 @@
     "response": {
       "resultSet": [
         {
-          "userAgent": "/Dash Core:18.2.1/",
+          "userAgent": "/GoByte Core:0.16.2.2(bitcore)/",
           "count": 1
         }
       ],
       "pagination": {
         "page": 1,
         "limit": 1,
-        "total": 26
+        "total": 5
       }
     }
   },
@@ -1068,7 +914,7 @@
     "response": {
       "resultSet": [
         {
-          "address": "XfwrJcfj5nfa9mVR9uRrW2Fd344WAuMXTF",
+          "address": "GP6vtVLn6w4H5JC8Dxmk5Fuj7tGf7BQUbN",
           "branch": 0,
           "index": 0,
           "used": false
@@ -1111,5 +957,171 @@
         "nextCursor": null
       }
     }
+  },
+  "/addresses/rich-list": {
+    "target": "/addresses/rich-list?order=desc",
+    "response": {
+      "resultSet": [
+        {
+          "address": "GNPxpXc9BPppFxv7F5wmeTnDMmb1y7uGWs",
+          "balance": "6199999999364",
+          "concentration": "0.332828347399"
+        },
+        {
+          "address": "GPKMgUFqXZpfuKvaxZsgbLRaC252oqDRUj",
+          "balance": "3801347499500",
+          "concentration": "0.204063904238"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "total": 1485
+      },
+      "utxoSummary": {
+        "height": 1692514,
+        "blockHash": "000000011e894b255ef41fa37dc977fa1a10e48014b6b80a1790523ad6e2ef69",
+        "outputCount": 1128156,
+        "totalAmountDuffs": "1862822096678870"
+      }
+    },
+    "excerpt": true,
+    "illustrative": true
+  },
+  "/addresses/payouts": {
+    "target": "/addresses/payouts?addresses=GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
+    "response": [
+      {
+        "address": "GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64",
+        "payouts": [
+          {
+            "txid": "1b62d3f19febadbbbf1c31f977c99a13459e9d7489522e58a9cb6c3901da47f7",
+            "amount": "513939364",
+            "timestamp": "2026-11-04T03:12:49.000Z"
+          },
+          {
+            "txid": "7b0f6742f02653118e24cd143feb3bcff8a97e194a10485dda16844b6a6f1096",
+            "amount": "513939364",
+            "timestamp": "2026-10-28T12:10:23.000Z"
+          }
+        ],
+        "summary": {
+          "payoutCount": 2,
+          "totalAmount": "1027878728"
+        }
+      }
+    ]
+  },
+  "/address/:address/payouts": {
+    "target": "/address/GRRfXkQSP869KQA7hS3KiBQ8VVR21FXh64/payouts",
+    "response": {
+      "resultSet": [
+        {
+          "txid": "1b62d3f19febadbbbf1c31f977c99a13459e9d7489522e58a9cb6c3901da47f7",
+          "amount": "513939364",
+          "timestamp": "2026-11-04T03:12:49.000Z"
+        },
+        {
+          "txid": "7b0f6742f02653118e24cd143feb3bcff8a97e194a10485dda16844b6a6f1096",
+          "amount": "513939364",
+          "timestamp": "2026-10-28T12:10:23.000Z"
+        }
+      ],
+      "pagination": {
+        "page": 1,
+        "limit": 10,
+        "total": 2
+      }
+    }
+  },
+  "/supply": {
+    "target": "/supply",
+    "response": {
+      "totalSupply": "1862822096678870"
+    }
+  },
+  "/governance/proposal/:hash": {
+    "target": "/governance/proposal/0000000000000000000000000000000000000000000000000000000000000001",
+    "illustrative": true,
+    "excerpt": true,
+    "response": {
+      "dataHex": "7b22656e645f65706f6368223a...",
+      "endEpoch": 1803859200,
+      "startEpoch": 1798675200,
+      "name": "example-proposal",
+      "paymentAddress": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
+      "paymentAmount": 500,
+      "type": 1,
+      "url": "https://example.org/proposal",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000001",
+      "collateralHash": "0000000000000000000000000000000000000000000000000000000000000002",
+      "objectType": "Proposal",
+      "creationTime": "2026-12-20T12:00:00.000Z",
+      "absoluteYesCount": 280,
+      "yesCount": 300,
+      "noCount": 20,
+      "abstainCount": 4,
+      "localValidity": true,
+      "isValidReason": "",
+      "enoughVotes": true,
+      "enoughFunds": null,
+      "fundingResult": {
+        "absoluteYesCount": 280,
+        "yesCount": 300,
+        "noCount": 20,
+        "abstainCount": 4
+      }
+    }
+  },
+  "/governance/proposal/:hash/votes/chart": {
+    "target": "/governance/proposal/0000000000000000000000000000000000000000000000000000000000000001/votes/chart?intervals_count=2",
+    "illustrative": true,
+    "response": [
+      {
+        "timestamp": "2026-12-07T09:40:53.287Z",
+        "data": {
+          "yes": 0,
+          "no": 0,
+          "abstain": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-07T10:10:53.287Z",
+        "data": {
+          "yes": 0,
+          "no": 0,
+          "abstain": 0
+        }
+      }
+    ]
+  },
+  "/governance/proposals": {
+    "target": "/governance/proposals",
+    "illustrative": true,
+    "excerpt": true,
+    "response": [
+      {
+        "dataHex": "7b22656e645f65706f6368223a...",
+        "endEpoch": 1803859200,
+        "startEpoch": 1798675200,
+        "name": "example-proposal",
+        "paymentAddress": "GYsLARdHz4jLZz8JC1wQgz7rBJ63QpbJGj",
+        "paymentAmount": 500,
+        "type": 1,
+        "url": "https://example.org/proposal",
+        "hash": "0000000000000000000000000000000000000000000000000000000000000001",
+        "collateralHash": "0000000000000000000000000000000000000000000000000000000000000002",
+        "objectType": "Proposal",
+        "creationTime": "2026-12-20T12:00:00.000Z",
+        "absoluteYesCount": 280,
+        "yesCount": 300,
+        "noCount": 20,
+        "abstainCount": 4,
+        "localValidity": true,
+        "isValidReason": "",
+        "enoughVotes": true,
+        "enoughFunds": true
+      }
+    ]
   }
 }

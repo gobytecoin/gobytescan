@@ -16,7 +16,7 @@ impl std::fmt::Display for BlockIndexError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             BlockIndexError::DatabaseError(e) => write!(f, "Block index database error: {e}"),
-            BlockIndexError::RpcError(e) => write!(f, "Block index Dash RPC error: {e}"),
+            BlockIndexError::RpcError(e) => write!(f, "Block index GoByte RPC error: {e}"),
             BlockIndexError::P2PError(e) => write!(f, "Block index P2P error: {e}"),
             BlockIndexError::RedisError(e) => write!(f, "Block index Redis error: {e}"),
             BlockIndexError::UnexpectedError(e) => write!(f, "Block index unexpected error: {e}"),

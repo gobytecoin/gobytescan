@@ -26,9 +26,7 @@ export default class GovernanceDAO {
 
   // Builds (and caches) both outpoint maps from a single protx list:
   //   hashMap:   outpoint → proTxHash
-  //   weightMap: outpoint → governance vote weight (Evo/HPMN = 4, Regular = 1)
-  // Evo masternodes carry 4 votes, so the weighted sum matches the node's
-  // gobject tally; raw vote records would undercount.
+  //   weightMap: outpoint → governance vote weight (1 per GoByte masternode)
   private getProtxOutpoint = async (): Promise<{ hashMap: Record<string, string>; weightMap: Record<string, number> }> => {
     const cached = await this.cache.get<{ hashMap: Record<string, string>; weightMap: Record<string, number> }>('protxOutpoint')
 
@@ -48,7 +46,7 @@ export default class GovernanceDAO {
     list.forEach(entry => {
       const outpoint = `${entry.collateralHash}-${entry.collateralIndex}`
       hashMap[outpoint] = entry.proTxHash
-      weightMap[outpoint] = entry.type === 'Evo' ? 4 : 1
+      weightMap[outpoint] = 1
     })
 
     const result = { hashMap, weightMap }

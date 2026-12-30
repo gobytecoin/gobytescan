@@ -2,7 +2,7 @@ import type { RefObject } from "react";
 import { PopoverContent } from "@/components/ui/popover";
 
 export const intervals = [5, 15, 30, 60];
-export const intervalKey = "dashscan.tableRefreshSeconds";
+export const intervalKey = "gobytescan.tableRefreshSeconds";
 
 export function TableRefreshMenu({
   open,

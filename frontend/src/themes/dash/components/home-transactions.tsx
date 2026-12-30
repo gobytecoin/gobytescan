@@ -5,7 +5,7 @@ import { useId } from "react";
 import { Hint } from "@/components/ui/tooltip";
 import { transactionsBreakdown24hQueryOptions } from "@/lib/api/stats";
 import { transactionsQueryOptions } from "@/lib/api/transactions";
-import { homeBlocksQueryOptions } from "@/lib/home";
+import { homeBlocksQueryOptions, homeChainQueryOptions } from "@/lib/home";
 import { appStore } from "@/lib/store";
 import { useHomeChainHistory } from "@/themes/dash/lib/home-history";
 import { metricDuffs, metricNumber } from "@/themes/dash/lib/home-metrics";
@@ -20,6 +20,7 @@ export function HomeTransactions() {
   const titleId = useId();
   const network = useStore(appStore, (state) => state.network);
   const blocks = useQuery(homeBlocksQueryOptions(network));
+  const chain = useQuery(homeChainQueryOptions(network));
   const latest = blocks.data?.resultSet[0];
   const feeHistory = useHomeChainHistory(network);
   const transactions = useQuery({
@@ -143,7 +144,7 @@ export function HomeTransactions() {
               </h3>
               <p className="mt-2 text-2xl font-extrabold leading-[1.2] text-foreground">
                 {metricDuffs(latest?.fees)}{" "}
-                <span className="font-medium">DASH</span>
+                <span className="font-medium">GBX</span>
               </p>
               <div className="mt-2 flex items-center gap-1 text-xs">
                 <span className="rounded-lg bg-secondary px-2 py-1 text-muted-foreground">
@@ -168,7 +169,7 @@ export function HomeTransactions() {
                 data={feeHistory.data}
                 metric="feesPerBlock"
                 label="Daily average fees per block · 30 days"
-                formatValue={(value) => `${metricDuffs(value)} DASH`}
+                formatValue={(value) => `${metricDuffs(value)} GBX`}
                 loading={feeHistory.isPending}
                 error={feeHistory.isError}
                 onRetry={() => void feeHistory.refetch()}
@@ -185,7 +186,7 @@ export function HomeTransactions() {
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <p className="text-xl font-extrabold leading-6 text-foreground">
                 {metricDuffs(breakdown.data?.averageFee)}{" "}
-                <span className="font-medium">DASH</span>
+                <span className="font-medium">GBX</span>
               </p>
               {breakdown.isSuccess && breakdown.data?.averageFee == null ? (
                 <MissingApiData
@@ -203,7 +204,7 @@ export function HomeTransactions() {
         </div>
         <div className="order-1 xl:order-2">
           <p className="text-xl font-medium text-muted-foreground">
-            Dash Chain
+            GoByte Chain
           </p>
           <h2
             id={titleId}
@@ -213,7 +214,7 @@ export function HomeTransactions() {
             Stats
           </h2>
           <p className="dash-body mt-3 text-muted-foreground">
-            Explore Dash transactions, their inputs, outputs, fees, and
+            Explore GoByte transactions, their inputs, outputs, fees, and
             confirmation status. Check InstantSend locks where available.
           </p>
           <Link
@@ -242,10 +243,10 @@ export function HomeTransactions() {
               <h3 className="min-h-[2.2em] text-sm font-medium leading-[1.1] text-muted-foreground">
                 Transaction Fees
               </h3>
-              <Hint content={`${metricDuffs(breakdown.data?.fees)} DASH`}>
+              <Hint content={`${metricDuffs(breakdown.data?.fees)} GBX`}>
                 <p className="flex flex-wrap items-baseline gap-x-1 text-xl font-extrabold leading-[1.2] text-foreground">
                   <span>{metricDuffs(breakdown.data?.fees, 4)}</span>
-                  <span className="text-sm font-normal">DASH</span>
+                  <span className="text-sm font-normal">GBX</span>
                 </p>
               </Hint>
               <div className="flex flex-wrap items-center gap-1">
@@ -263,18 +264,23 @@ export function HomeTransactions() {
             </div>
             <div className="flex min-w-0 flex-col gap-2 rounded-3xl dash-home-panel px-3 py-4 @min-[400px]:px-6">
               <h3 className="min-h-[2.2em] text-sm font-medium leading-[1.1] text-muted-foreground">
-                InstantSend lock time
+                Average block time
               </h3>
               <p className="whitespace-nowrap text-2xl font-extrabold leading-[1.2] text-foreground">
-                1 <span className="font-normal">s</span>
+                {metricNumber(
+                  chain.data?.blockTime == null
+                    ? null
+                    : chain.data.blockTime / 60_000,
+                )}{" "}
+                <span className="font-normal">min</span>
               </p>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <InfoPopover
-                  label="About the reference lock time"
-                  trigger="Reference"
+                  label="About the average block time"
+                  trigger="Last 20 blocks"
                 >
-                  Fixed display value, not a measured network latency or a
-                  guarantee.
+                  Measured over the last 20 blocks. The network aims for 2.5
+                  minutes.
                 </InfoPopover>
               </div>
             </div>

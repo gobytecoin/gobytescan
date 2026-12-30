@@ -122,5 +122,5 @@ export function transactionAmount(amount: string | null | undefined) {
     .toString()
     .padStart(8, "0")
     .replace(/0+$/, "");
-  return `${formatNumber(whole)}${fraction ? `.${fraction}` : ""} DASH`;
+  return `${formatNumber(whole)}${fraction ? `.${fraction}` : ""} GBX`;
 }

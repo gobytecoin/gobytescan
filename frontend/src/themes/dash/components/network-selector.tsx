@@ -9,11 +9,15 @@ import { appStore, type Network } from "@/lib/store";
 import { HomeIcon } from "./home-icon";
 
 const NETWORKS: { value: Network; label: string; url: string }[] = [
-  { value: "mainnet", label: "Mainnet", url: "https://dashscan.io/" },
+  {
+    value: "mainnet",
+    label: "Mainnet",
+    url: "https://explorer.gobyte.network/",
+  },
   {
     value: "testnet",
     label: "Testnet",
-    url: "https://testnet.dashscan.io/",
+    url: "https://testnet-explorer.gobyte.network/",
   },
 ];
 

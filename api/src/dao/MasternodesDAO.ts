@@ -92,9 +92,6 @@ export default class MasternodesDAO {
         'collateral_address',
         'pub_key_operator',
         'outpoint',
-        'platform_node_id',
-        'platform_p2p_port',
-        'platform_http_port',
         'created_at',
         'updated_at',
       )
@@ -181,9 +178,7 @@ export default class MasternodesDAO {
       .count('* as masternodes_total_count')
       .select(
         this.knex.raw(`count(*) filter (where type = ?) as regular_masternodes_count`, ['Regular']),
-        this.knex.raw(`count(*) filter (where type = ?) as evo_masternodes_count`, ['Evo']),
         this.knex.raw(`count(*) filter (where type = ? and status = ?) as regular_enabled_masternodes`, ['Regular', 'ENABLED']),
-        this.knex.raw(`count(*) filter (where type = ? and status = ?) as evo_enabled_masternodes`, ['Evo', 'ENABLED']),
       )
       .first<MasternodeStatsRow>()
 

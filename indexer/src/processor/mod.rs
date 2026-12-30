@@ -6,7 +6,7 @@ mod snapshots;
 mod miner;
 mod utxo_cache;
 
-use crate::config::superblock_interval;
+use crate::config::{chainlock_activation_height, superblock_interval};
 use crate::crawler::PeerCrawler;
 use crate::dao::DaoStore;
 use crate::db::Database;
@@ -17,7 +17,7 @@ use crate::p2p_converter;
 use crate::rpc::DashRpcClient;
 use std::collections::HashMap;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use tracing::{debug, error, info, warn};
 
 pub struct BlockProcessor {
@@ -30,6 +30,8 @@ pub struct BlockProcessor {
     pub miner_pools: Vec<MinerPool>,
     pub miner_pool_ids: HashMap<String, i32>,
     pub blocks_since_balance_refresh: AtomicU64,
+    /// Every indexed block up to this height is marked as ChainLocked.
+    chain_locked_up_to: AtomicI64,
     /// Background peer crawler, if a valid P2P seed was configured.
     pub peer_crawler: Option<Arc<PeerCrawler>>,
 }
@@ -55,6 +57,7 @@ impl BlockProcessor {
             miner_pools,
             miner_pool_ids,
             blocks_since_balance_refresh: AtomicU64::new(0),
+            chain_locked_up_to: AtomicI64::new(chainlock_activation_height(network) - 1),
             peer_crawler,
         }
     }
@@ -103,11 +106,13 @@ impl BlockProcessor {
         }
 
         let raw_block = self.rpc.get_block_raw(hash).await?;
-        let height = p2p_converter::extract_block_height_from_cbtx(&raw_block)
-            .ok_or_else(|| BlockIndexError::UnexpectedError(
-                format!("Block {hash} has no cbTx height — cannot determine block height from raw block")
-            ))?;
-        let block = p2p_converter::convert_block(&raw_block, height, self.network);
+        // GoByte only carries a cbTx height in the coinbase from DIP3 activation
+        // onward; early blocks (including genesis) fall back to `getblock`.
+        let height = match p2p_converter::extract_block_height_from_cbtx(&raw_block) {
+            Some(height) => height,
+            None => self.rpc.get_block(hash).await?.height,
+        };
+        let block = p2p_converter::convert_block(&raw_block, hash, height, self.network);
         self.process_block(&mut client, block).await?;
 
         Ok(Some(hash.to_string()))
@@ -147,16 +152,30 @@ impl BlockProcessor {
         Ok(())
     }
 
-    /// Set chain_locked = TRUE for all transactions at the given block height.
-    pub async fn apply_chain_lock(&self, block_height: i32) -> Result<(), BlockIndexError> {
+    /// Mark blocks up to the node's best ChainLock. Used after catch-up and
+    /// while polling, where no ZMQ message announces a lock.
+    pub async fn sync_chain_locks(&self) -> Result<(), BlockIndexError> {
+        match self.rpc.get_best_chainlock_height().await? {
+            Some(height) => self.apply_chain_lock(height).await,
+            None => Ok(()),
+        }
+    }
+
+    /// A ChainLock covers its block and everything below it, so this also marks
+    /// blocks whose own lock was missed.
+    pub async fn apply_chain_lock(&self, height: i64) -> Result<(), BlockIndexError> {
+        // A lock can arrive before its block is indexed; the rest follows later.
+        let to = height.min(self.db.get_max_block_height().await?);
+        let from = self.chain_locked_up_to.load(Ordering::Relaxed) + 1;
+        if to < from {
+            return Ok(());
+        }
+
         let client = self.db.begin().await?;
+        let updated = self.db.set_chain_locked(&**client, from, to).await?;
+        self.chain_locked_up_to.store(to, Ordering::Relaxed);
 
-        let updated = self
-            .db
-            .set_chain_locked_for_block(&**client, block_height)
-            .await?;
-
-        info!(height = block_height, rows = updated, "Applied chain lock");
+        info!(from, to, rows = updated, "Applied chain lock");
 
         Ok(())
     }

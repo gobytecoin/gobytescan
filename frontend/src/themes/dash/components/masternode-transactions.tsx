@@ -51,7 +51,7 @@ const columns: ColumnDef<ApiTransaction>[] = [
     accessorKey: "amount",
     header: () => (
       <ColumnLabel
-        label="Output (DASH)"
+        label="Output (GBX)"
         description="Sum of all transaction outputs, including change. This is not the masternode’s reward."
       />
     ),

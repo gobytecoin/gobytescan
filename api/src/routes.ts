@@ -109,14 +109,6 @@ export default function Routes({ fastify, mainController, blocksController, tran
       },
     },
     {
-      path: '/transactions/assetlocks/stats',
-      method: 'get',
-      handler: transactionsController.getAssetLockStats,
-      schema: {
-        querystring: { $ref: 'timeInterval#' },
-      },
-    },
-    {
       path: '/transactions/chart',
       method: 'get',
       handler: transactionsController.getTransactionCountSeries,

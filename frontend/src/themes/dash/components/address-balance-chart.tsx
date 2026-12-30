@@ -60,7 +60,7 @@ export function AddressBalanceChart({
             trigger="Balance history"
             triggerClassName="relative inline-flex min-h-7 items-center rounded-full border border-border bg-card px-3"
           >
-            Confirmed balance in DASH. Mempool changes are not included.
+            Confirmed balance in GBX. Mempool changes are not included.
           </InfoPopover>
         </h2>
         <ChartDateRange
@@ -109,7 +109,7 @@ export function AddressBalanceChart({
             renderTooltip={(point) => (
               <>
                 <p className="font-semibold">
-                  {formatNumber(point.value, { maximumFractionDigits: 8 })} DASH
+                  {formatNumber(point.value, { maximumFractionDigits: 8 })} GBX
                 </p>
                 <p className="text-muted-foreground">
                   {formatDateTime(new Date(point.timestamp))}
@@ -117,11 +117,11 @@ export function AddressBalanceChart({
               </>
             )}
             getValueText={(point) =>
-              `${formatNumber(point.value, { maximumFractionDigits: 8 })} DASH`
+              `${formatNumber(point.value, { maximumFractionDigits: 8 })} GBX`
             }
             tooltipPlacement="point"
             minimumMax={0}
-            ariaLabel="Address balance history in DASH"
+            ariaLabel="Address balance history in GBX"
             className="w-full"
           />
         )}

@@ -62,11 +62,6 @@ export const apiGroups: Record<string, Endpoint[]> = {
       ...period,
     ),
     get(
-      "/transactions/assetlocks/stats",
-      "Get asset lock and unlock statistics",
-      ...period,
-    ),
-    get(
       "/transactions/chart",
       "Get transaction counts over time",
       ...interval,
@@ -192,14 +187,14 @@ export const apiGroups: Record<string, Endpoint[]> = {
     get("/peers/user-agents", "List peer user agents", ...pagination),
   ],
   Market: [
-    get("/price/:currency", "Get the DASH price in USD or BTC"),
-    get("/price/:currency/chart", "Get historical DASH prices in USD or BTC"),
-    get("/marketcap/:currency", "Get DASH market capitalization in USD or BTC"),
+    get("/price/:currency", "Get the GBX price in USD or BTC"),
+    get("/price/:currency/chart", "Get historical GBX prices in USD or BTC"),
+    get("/marketcap/:currency", "Get GBX market capitalization in USD or BTC"),
     get(
       "/marketcap/:currency/chart",
       "Get historical market capitalization in USD or BTC",
     ),
-    get("/volume/:currency", "Get DASH trading volume in USD or BTC"),
+    get("/volume/:currency", "Get GBX trading volume in USD or BTC"),
     get(
       "/volume/:currency/chart",
       "Get historical trading volume in USD or BTC",
@@ -209,8 +204,8 @@ export const apiGroups: Record<string, Endpoint[]> = {
     get("/status", "Get network and indexer status"),
     get("/chain/stats", "Get chain statistics"),
     get("/chain/stats/chart", "Get historical chain statistics", ...interval),
-    get("/chain/deployments", "Get Dash Core deployment states"),
-    get("/supply", "Get DASH supply from the UTXO set"),
+    get("/chain/deployments", "Get GoByte Core deployment states"),
+    get("/supply", "Get GBX supply from the UTXO set"),
     get("/search", "Search indexed chain data", "query"),
   ],
   XPUB: [

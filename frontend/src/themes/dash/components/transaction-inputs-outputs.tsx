@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-table";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Hint } from "@/components/ui/tooltip";
 import type { ApiTransaction } from "@/lib/api/types";
 import { metricDuffs } from "@/themes/dash/lib/home-metrics";
 import {
@@ -34,7 +33,6 @@ const previewSize = 10;
 const relationLabels = {
   previous: "From",
   coinbase: "No previous output",
-  platform: "OP_RETURN",
   unspendable: "Unspendable",
   pending: "Pending",
   spent: "Spent by",
@@ -131,12 +129,6 @@ function FlowTable({
                     selected ? `Selected address: ${entry.address}` : undefined
                   }
                 />
-              ) : entry.status === "platform" ? (
-                <Hint content="Block reward allocated to the Dash Platform credit pool.">
-                  <span className="w-fit cursor-help">
-                    Platform credit pool
-                  </span>
-                </Hint>
               ) : (
                 <span>
                   {entry.status === "coinbase"
@@ -157,7 +149,7 @@ function FlowTable({
       },
       {
         accessorKey: "amount",
-        header: "DASH",
+        header: "GBX",
         cell: ({ row }) => (
           <span className="font-semibold">
             {metricDuffs(row.original.amount)}
@@ -256,7 +248,6 @@ export function TransactionInputsOutputs({
       ),
     [transaction.vIn, totals.coinbase],
   );
-  const { platformReward } = totals;
   const outputs = useMemo(
     () =>
       (transaction.vOut ?? []).map(
@@ -266,10 +257,10 @@ export function TransactionInputsOutputs({
           amount: transactionAmount(output.value),
           hash: output.spentTxId,
           linkedIndex: output.spentIndex,
-          status: outputStatus(output, platformReward),
+          status: outputStatus(output),
         }),
       ),
-    [transaction.vOut, platformReward],
+    [transaction.vOut],
   );
   useEffect(() => {
     if (!hydrated) return;

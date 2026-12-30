@@ -7,7 +7,7 @@ import ProposalDetailPage from "@/themes/dash/pages/proposal-detail";
 export const Route = createFileRoute("/dao/$hash")({
   component: ProposalDetailRoute,
   head: ({ params }) => ({
-    meta: [{ title: `Proposal ${params.hash.slice(0, 12)}… | Dashscan` }],
+    meta: [{ title: `Proposal ${params.hash.slice(0, 12)}… | GoByteScan` }],
   }),
   loader: ({ context, params: { hash } }) =>
     prefetchSsrData(context.queryClient, [

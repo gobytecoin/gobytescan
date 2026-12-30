@@ -8,7 +8,7 @@ import {
   gridSignalRoute,
 } from "@/themes/dash/lib/grid-signal";
 
-const preferenceKey = "dashscan:home-background-motion";
+const preferenceKey = "gobytescan:home-background-motion";
 
 export function DashBackground() {
   return (

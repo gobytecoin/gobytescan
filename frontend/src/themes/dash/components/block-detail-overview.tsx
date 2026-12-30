@@ -72,7 +72,7 @@ function RewardDistribution({
                 maximumFractionDigits: 8,
               })}{" "}
               <span className="text-xs font-normal text-muted-foreground">
-                DASH
+                GBX
               </span>
             </span>
           </div>
@@ -83,9 +83,9 @@ function RewardDistribution({
 }
 
 function RewardAmount({ amount }: { amount: number }) {
-  const exact = `${metricDuffs(amount)} DASH`;
+  const exact = `${metricDuffs(amount)} GBX`;
   return (
-    <InfoPopover label={exact} trigger={`${metricDuffsCompact(amount)} DASH`}>
+    <InfoPopover label={exact} trigger={`${metricDuffsCompact(amount)} GBX`}>
       {exact}
     </InfoPopover>
   );
@@ -162,20 +162,13 @@ export function BlockDetailOverview({
   const shares =
     payout?.miner != null &&
     payout.masternode != null &&
-    payout.platform != null &&
-    payout.treasury != null &&
-    payout.platform <= payout.masternode
+    payout.treasury != null
       ? [
           { label: "Miner", amount: payout.miner, fill: "var(--chart-1)" },
           {
             label: "Masternode",
-            amount: payout.masternode - payout.platform,
+            amount: payout.masternode,
             fill: "var(--chart-5)",
-          },
-          {
-            label: "Platform credit pool",
-            amount: payout.platform,
-            fill: "var(--chart-4)",
           },
           {
             label: "Treasury",
@@ -250,7 +243,7 @@ export function BlockDetailOverview({
       icon: chainLocked === true ? ShieldCheck : Shield,
       label: (
         <InfoPopover label="ChainLock" trigger="ChainLock" side="right">
-          A ChainLock is a masternode quorum signature for a block. Dash Core
+          A ChainLock is a masternode quorum signature for a block. GoByte Core
           nodes reject competing blocks at the locked height.
         </InfoPopover>
       ),
@@ -366,8 +359,7 @@ export function BlockDetailOverview({
             <div className="isolate">
               <h3 className="relative z-10 text-sm font-semibold">
                 <InfoPopover label="Reward" trigger="Reward" side="right">
-                  Includes transaction fees. The Platform credit pool is part of
-                  the masternode reward. Treasury payouts fund approved
+                  Includes transaction fees. Treasury payouts fund approved
                   proposals in superblocks only.
                 </InfoPopover>
               </h3>

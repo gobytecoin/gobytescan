@@ -13,7 +13,7 @@ export default class UtxoSummary {
     this.totalAmountDuffs = totalAmountDuffs ?? null;
   }
 
-  // rpc returns total_amount in dash
+  // rpc returns total_amount in GBX
   static fromRPC({height, bestblock, txouts, total_amount}: UtxoInfoRPC): UtxoSummary {
     return new UtxoSummary(height, bestblock, txouts, BigInt(Math.round(total_amount * 1e8)).toString());
   }

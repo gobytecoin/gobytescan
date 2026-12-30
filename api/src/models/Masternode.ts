@@ -38,9 +38,6 @@ interface MasternodeRow {
   collateral_address: string;
   pub_key_operator: string;
   outpoint: string | null;
-  platform_node_id: string | null;
-  platform_p2p_port: number | null;
-  platform_http_port: number | null;
   created_at: Date;
   updated_at: Date;
   shares?: MasternodeShare[];
@@ -64,9 +61,6 @@ interface MasternodeObject {
   updatedAt?: Date | null;
   geoIpInfo?: GeoIpInfo | null;
   outpoint?: string | null;
-  platformNodeId?: string | null;
-  platformP2PPort?: number | null;
-  platformHTTPPort?: number | null;
   shares?: MasternodeShare[] | null;
 }
 
@@ -88,9 +82,6 @@ export default class Masternode {
   updatedAt: Date | null;
   geoIpInfo: GeoIpInfo | null;
   outpoint: string | null;
-  platformNodeId: string | null;
-  platformP2PPort: number | null;
-  platformHTTPPort: number | null;
   shares: MasternodeShare[];
 
   constructor(
@@ -111,9 +102,6 @@ export default class Masternode {
     updatedAt?: Date,
     geoIpInfo?: GeoIpInfo,
     outpoint?: string,
-    platformNodeId?: string,
-    platformP2PPort?: number,
-    platformHTTPPort?: number,
     shares?: MasternodeShare[] | null,
   ) {
     this.proTxHash = proTxHash ?? null;
@@ -126,9 +114,6 @@ export default class Masternode {
     this.createdAt = createdAt ?? null;
     this.geoIpInfo = geoIpInfo ?? null;
     this.outpoint = outpoint ?? null;
-    this.platformNodeId = platformNodeId ?? null;
-    this.platformP2PPort = platformP2PPort ?? null;
-    this.platformHTTPPort = platformHTTPPort ?? null;
     this.shares = shares ?? [];
     // without default for short form (masternodes map)
     this.address = address;
@@ -197,9 +182,6 @@ export default class Masternode {
       row.updated_at,
       undefined,
       row.outpoint ?? undefined,
-      row.platform_node_id ?? undefined,
-      row.platform_p2p_port ?? undefined,
-      row.platform_http_port ?? undefined,
       row.shares,
     );
   }
@@ -222,11 +204,8 @@ export default class Masternode {
                       updatedAt,
                       geoIpInfo,
                       outpoint,
-                      platformNodeId,
-                      platformP2PPort,
-                      platformHTTPPort,
                       shares,
                     }: MasternodeObject): Masternode {
-    return new Masternode(proTxHash, address, payee, status, type, posPenaltyScore, consecutivePayments, lastPaidTime, lastPaidBlock, ownerAddress, votingAddress, collateralAddress, pubKeyOperator, createdAt, updatedAt, geoIpInfo, outpoint, platformNodeId, platformP2PPort, platformHTTPPort, shares)
+    return new Masternode(proTxHash, address, payee, status, type, posPenaltyScore, consecutivePayments, lastPaidTime, lastPaidBlock, ownerAddress, votingAddress, collateralAddress, pubKeyOperator, createdAt, updatedAt, geoIpInfo, outpoint, shares)
   }
 }

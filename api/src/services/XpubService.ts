@@ -3,10 +3,11 @@ import {HDKey} from '@scure/bip32';
 import {secp256k1} from '@noble/curves/secp256k1.js';
 import {hmac} from '@noble/hashes/hmac.js';
 import {sha512} from '@noble/hashes/sha2.js';
-import {Network, utils as sdkUtils} from 'dash-core-sdk';
+import {utils as sdkUtils} from 'dash-core-sdk';
 import AddressesDAO from '../dao/AddressesDAO';
 import {Cache} from '../cache';
 import InvalidXpubError from '../errors/InvalidXpubError';
+import {p2pkhAddress} from '../gobyte';
 import {DerivedAddress, ResolvedXpub, ScannedBranch, XpubBranchCache} from '../types/xpub';
 import {
   NETWORK,
@@ -19,7 +20,6 @@ import {
   XPUB_VERSIONS,
 } from '../constants';
 
-const network = NETWORK === 'mainnet' ? Network.Mainnet : Network.Testnet;
 const versions = XPUB_VERSIONS[NETWORK];
 
 const Point = secp256k1.Point;
@@ -116,7 +116,7 @@ export default class XpubService {
 
       for (let index = from; index < from + count; index++) {
         addresses.push(
-          sdkUtils.publicKeyHashToAddress(sdkUtils.SHA256RIPEMD160(childPublicKey(index)), network),
+          p2pkhAddress(sdkUtils.SHA256RIPEMD160(childPublicKey(index)), NETWORK),
         );
 
         // Hand the event loop back periodically so other endpoints keep serving
@@ -131,7 +131,7 @@ export default class XpubService {
   };
 
   /**
-   * Resolves an account-level key (m/44'/5'/account') to the wallet's addresses
+   * Resolves an account-level key (m/44'/176'/account') to the wallet's addresses
    * by BIP44 gap-limit scan. Branch 0 is receive, 1 change.
    *
    * Every xpub endpoint resolves before it queries, so one wallet page load

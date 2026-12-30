@@ -22,7 +22,6 @@ export interface ApiBlock {
   timestamp: string;
   txCount: number;
   size: number;
-  creditPoolBalance: number;
   difficulty: number;
   merkleRoot: string;
   previousBlockHash: string;
@@ -38,7 +37,6 @@ export interface ApiBlockReward {
   fees: number | null;
   miner: number | null;
   masternode: number | null;
-  platform: number | null;
   treasury: number | null;
 }
 
@@ -84,22 +82,7 @@ export interface ApiQfCommit {
   sig: string;
 }
 
-export interface ApiMnHfSignal {
-  versionBit: number;
-  quorumHash: string;
-  sig: string;
-}
-
-interface ApiProviderService {
-  ipAddress?: string;
-  port?: number;
-  netInfo?: {
-    entries: Record<string, { address: string | null; port: number | null }[]>;
-  };
-}
-
-export interface ApiProRegTxPayload extends ApiProviderService {
-  shares?: { amount: string | number; keyIdOwner: string }[] | null;
+export interface ApiProRegTxPayload {
   version: number;
   type: number;
   mode: number;
@@ -109,22 +92,20 @@ export interface ApiProRegTxPayload extends ApiProviderService {
   pubKeyOperator: string;
   operatorReward: number;
   scriptPayout: string;
+  ipAddress: string;
+  port: number;
   inputsHash: string;
-  platformNodeID: string;
-  platformP2PPort: number;
-  platformHTTPPort: number;
   payloadSig: string;
 }
 
-export interface ApiProUpServTxPayload extends ApiProviderService {
+export interface ApiProUpServTxPayload {
   version: number;
   type: number;
   proTxHash: string;
+  ipAddress: string;
+  port: number;
   scriptOperatorPayout: string;
   inputsHash: string;
-  platformNodeID: string;
-  platformP2PPort: number;
-  platformHTTPPort: number;
   payloadSig: string;
 }
 
@@ -148,14 +129,12 @@ export interface ApiProUpRevTxPayload {
 }
 
 export interface ApiCbTxPayload {
-  merkleRootAssetUnlocks?: string | null;
   version: number;
   height: number;
   merkleRootMNList: string;
   merkleRootQuorums: string | null;
   bestCLHeightDiff: string | null;
   bestCLSignature: string | null;
-  creditPoolBalance: string | null;
 }
 
 export interface ApiQcTxPayload {
@@ -164,61 +143,14 @@ export interface ApiQcTxPayload {
   commitment: ApiQfCommit;
 }
 
-export interface ApiMnHfTxPayload {
-  version: number;
-  commitment: ApiMnHfSignal;
-}
-
-export interface ApiAssetLockTxPayload {
-  version: number;
-  count: number;
-  outputs: ApiOutput[];
-}
-
-export interface ApiAssetUnlockTxPayload {
-  version: number;
-  index: string;
-  fee: number;
-  requestedHeight: number;
-  quorumHash: string;
-  quorumSig: string;
-}
-
-export interface ApiProDisTxPayload {
-  version: number;
-  actorIndex: number;
-  proTxHash: string;
-  sigs: string[];
-}
-
 export type ApiExtraPayload =
   | { raw: string }
-  | {
-      version: number;
-      proTxHash: string;
-      shareIndex: number;
-      scriptReward: string;
-      inputsHash: string;
-      payloadSig: string;
-    }
-  | {
-      version: number;
-      proTxHash: string;
-      pubKeyOperator: string;
-      keyIdVoting: string;
-      inputsHash: string;
-      sigs: string[];
-    }
-  | ApiProDisTxPayload
   | ApiProRegTxPayload
   | ApiProUpServTxPayload
   | ApiProUpRegTxPayload
   | ApiProUpRevTxPayload
   | ApiCbTxPayload
-  | ApiQcTxPayload
-  | ApiMnHfTxPayload
-  | ApiAssetLockTxPayload
-  | ApiAssetUnlockTxPayload;
+  | ApiQcTxPayload;
 
 export interface ApiTransaction {
   hash: string;
@@ -286,9 +218,6 @@ export interface GeoIpInfo {
 export interface ApiMasternode {
   proTxHash: string;
   outpoint?: string | null;
-  platformNodeId?: string | null;
-  platformP2PPort?: number | null;
-  platformHTTPPort?: number | null;
   registrationTimestamp?: string | null;
   address: string;
   payee: string;
@@ -410,14 +339,11 @@ export interface ApiChainHistoryEntry {
     hashRate: string | null;
     difficulty: number | null;
     transactionsPerSecond: number | null;
-    creditPoolBalance: number | null;
     fees: number | null;
     feesPerBlock: number | null;
     coinjoinAmount: number | null;
     masternodes: number | null;
     masternodesEnabled: number | null;
-    evonodes: number | null;
-    evonodesEnabled: number | null;
     peers: number | null;
     utxoCount: number | null;
     utxoAmount: number | null;
@@ -427,11 +353,6 @@ export interface ApiChainHistoryEntry {
 export interface ApiAddressHistoryEntry {
   timestamp: string;
   data: { newAddresses: number | null; totalAddresses: number | null };
-}
-
-export interface ApiAssetStats {
-  assetLock: { count: number | null; amount: string | null };
-  assetUnlock: { count: number | null; amount: string | null };
 }
 
 export interface ApiGovernanceObject {

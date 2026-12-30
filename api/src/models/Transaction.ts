@@ -9,12 +9,6 @@ import {ProUpRegTx} from "dash-core-sdk/src/types/ExtraPayload/ProUpRegTx";
 import {ProUpRevTx} from "dash-core-sdk/src/types/ExtraPayload/ProUpRevTx";
 import {CbTx} from "dash-core-sdk/src/types/ExtraPayload/CbTx";
 import {QcTx} from "dash-core-sdk/src/types/ExtraPayload/QcTx";
-import {MnHfTx} from "dash-core-sdk/src/types/ExtraPayload/MnHfTx";
-import {AssetLockTx} from "dash-core-sdk/src/types/ExtraPayload/AssetLockTx";
-import {AssetUnlockTx} from "dash-core-sdk/src/types/ExtraPayload/AssetUnlockTx";
-import {ProDisTx} from "dash-core-sdk/src/types/ExtraPayload/ProDisTx";
-import {ProUpShareTx} from "dash-core-sdk/src/types/ExtraPayload/ProUpShareTx";
-import {ProUpSharedRegTx} from "dash-core-sdk/src/types/ExtraPayload/ProUpSharedRegTx";
 
 // same shape as RawExtraPayload.toJSON() from dash-core-sdk
 interface RawExtraPayload {
@@ -62,12 +56,6 @@ interface TransactionObject {
     | ProUpRevTx
     | CbTx
     | QcTx
-    | MnHfTx
-    | AssetLockTx
-    | AssetUnlockTx
-    | ProDisTx
-    | ProUpShareTx
-    | ProUpSharedRegTx
     | RawExtraPayload;
 }
 
@@ -93,12 +81,6 @@ export default class Transaction {
     | ProUpRevTx
     | CbTx
     | QcTx
-    | MnHfTx
-    | AssetLockTx
-    | AssetUnlockTx
-    | ProDisTx
-    | ProUpShareTx
-    | ProUpSharedRegTx
     | RawExtraPayload | null;
 
   constructor(
@@ -123,12 +105,6 @@ export default class Transaction {
       | ProUpRevTx
       | CbTx
       | QcTx
-      | MnHfTx
-      | AssetLockTx
-      | AssetUnlockTx
-      | ProDisTx
-      | ProUpShareTx
-      | ProUpSharedRegTx
       | RawExtraPayload,
   ) {
     this.hash = hash ?? null;
@@ -194,24 +170,6 @@ export default class Transaction {
           break
         case TransactionType.QUORUM_COMMITMENT:
           extraPayloadHandler = QcTx.fromHex
-          break
-        case TransactionType.MASTERNODE_HARD_FORK_SIGNAL:
-          extraPayloadHandler = MnHfTx.fromHex
-          break
-        case TransactionType.ASSET_LOCK:
-          extraPayloadHandler = AssetLockTx.fromHex
-          break
-        case TransactionType.ASSET_UNLOCK:
-          extraPayloadHandler = AssetUnlockTx.fromHex
-          break
-        case TransactionType.PROVIDER_DISSOLVE:
-          extraPayloadHandler = ProDisTx.fromHex
-          break
-        case TransactionType.PROVIDER_UPDATE_SHARE:
-          extraPayloadHandler = ProUpShareTx.fromHex
-          break
-        case TransactionType.PROVIDER_UPDATE_SHARED_REGISTRAR:
-          extraPayloadHandler = ProUpSharedRegTx.fromHex
           break
       }
 

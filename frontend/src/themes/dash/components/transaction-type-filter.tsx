@@ -31,7 +31,6 @@ type TransactionType = (typeof TRANSACTION_TYPES)[number];
 const typeGroups = [
   ["provider", "Masternodes"],
   ["consensus", "Consensus"],
-  ["asset", "Platform"],
   ["reward", "Rewards"],
 ] as const satisfies readonly [TransactionType["family"], string][];
 

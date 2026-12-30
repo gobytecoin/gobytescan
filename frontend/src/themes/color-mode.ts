@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 
 export type ColorMode = "light" | "dark";
 
-const STORAGE_KEY = "dashscan-color-mode";
-const CHANGE_EVENT = "dashscan:color-mode";
+const STORAGE_KEY = "gobytescan-color-mode";
+const CHANGE_EVENT = "gobytescan:color-mode";
 
 export const COLOR_MODE_INIT_SCRIPT = `(function(){var r=document.documentElement;var m='light';try{if(localStorage.getItem('${STORAGE_KEY}')==='dark')m='dark';}catch(e){}r.setAttribute('data-theme','dash');r.setAttribute('data-color-mode',m);var d=m==='dark';r.classList.toggle('dark',d);r.classList.toggle('light',!d);r.style.colorScheme=d?'dark':'light';})();`;
 

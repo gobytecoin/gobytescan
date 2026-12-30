@@ -10,7 +10,7 @@ import BudgetPage from "@/themes/dash/pages/dao";
 export const Route = createFileRoute("/dao/")({
   component: BudgetPage,
   head: () => ({
-    meta: [{ title: "Budget Proposals | Dashscan" }],
+    meta: [{ title: "Budget Proposals | GoByteScan" }],
   }),
   loader: ({ context }) =>
     prefetchSsrData(context.queryClient, [

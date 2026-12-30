@@ -22,7 +22,7 @@ pub struct ProposalRow {
 /// Redis-backed store for DAO/governance state.
 ///
 /// Governance objects are off-chain, cycle-scoped, and continuously re-served
-/// by Dash Core, so we keep them in Redis (not Postgres) and drop the whole
+/// by GoByte Core, so we keep them in Redis (not Postgres) and drop the whole
 /// set whenever the chain crosses a superblock boundary — see
 /// [`BlockProcessor::sync_governance`](crate::processor::BlockProcessor).
 #[derive(Clone)]

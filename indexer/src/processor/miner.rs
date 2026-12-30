@@ -44,9 +44,6 @@ impl BlockProcessor {
             "proUpRevTx",
             "cbTx",
             "qcTx",
-            "mnHfTx",
-            "assetLockTx",
-            "assetUnlockTx",
         ];
 
         let mut payload = serde_json::Map::new();

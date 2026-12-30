@@ -155,18 +155,18 @@ export function HomeGeneralStats() {
                   minimumFractionDigits: 3,
                   maximumFractionDigits: 3,
                 })}
-                <span className="whitespace-nowrap font-medium">M DASH</span>
+                <span className="whitespace-nowrap font-medium">M GBX</span>
               </span>
             )
           }
           detail={
-            <Hint content="Sum of unspent outputs reported by Dash Core for the selected network. Cached by the API for 30 minutes; not market-provider circulating supply.">
+            <Hint content="Sum of unspent outputs reported by GoByte Core for the selected network. Cached by the API for 30 minutes; not market-provider circulating supply.">
               <span className="inline-flex rounded-lg bg-secondary px-2 py-1">
                 {supply === null
                   ? networkSupply.isPending
                     ? "Loading…"
                     : "Supply unavailable"
-                  : `${metricNumber(supply, 0)} DASH`}
+                  : `${metricNumber(supply, 0)} GBX`}
               </span>
             </Hint>
           }

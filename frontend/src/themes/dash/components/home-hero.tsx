@@ -48,14 +48,14 @@ export function HomeHero() {
       <div className="grid items-start gap-6 sm:gap-12 lg:grid-cols-2 lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:gap-32">
         <div>
           <p className="mb-3 text-xl font-medium text-muted-foreground">
-            Welcome to #1
+            Welcome to the
           </p>
-          <PageHeading id={titleId} label="Dash">
+          <PageHeading id={titleId} label="GoByte">
             Blockchain Explorer
           </PageHeading>
           <p className="dash-body mt-6 max-w-xl text-muted-foreground">
             Explore blocks, transactions, masternodes and governance proposals
-            on the Dash network.
+            on the GoByte network.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8">
             <Link

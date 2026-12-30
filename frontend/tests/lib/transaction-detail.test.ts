@@ -49,28 +49,27 @@ describe("transaction output status", () => {
     }
   });
 
-  it("distinguishes Platform rewards from other OP_RETURN outputs", () => {
-    expect(outputStatus(output, true)).toBe("platform");
-    expect(outputStatus(output, false)).toBe("unspendable");
-    expect(outputStatus({ ...output, value: 0 }, true)).toBe("unspendable");
-    expect(
-      outputStatus({ ...output, scriptPubKeyASM: "OP_RETURN abcd" }, true),
-    ).toBe("unspendable");
+  it("treats every OP_RETURN output as unspendable", () => {
+    expect(outputStatus(output)).toBe("unspendable");
+    expect(outputStatus({ ...output, value: 0 })).toBe("unspendable");
+    expect(outputStatus({ ...output, scriptPubKeyASM: "OP_RETURN abcd" })).toBe(
+      "unspendable",
+    );
   });
 
   it("distinguishes an unspent output from missing spend data", () => {
     const regular = { ...output, scriptPubKeyASM: "OP_DUP OP_HASH160" };
-    expect(outputStatus(regular, false)).toBe("unspent");
-    expect(outputStatus({ ...regular, spentTxId: undefined }, false)).toBe(
+    expect(outputStatus(regular)).toBe("unspent");
+    expect(outputStatus({ ...regular, spentTxId: undefined })).toBe(
       "unknown",
     );
   });
 
   it("only labels a recorded spend with null height as pending", () => {
     const spent = { ...output, scriptPubKeyASM: "OP_DUP", spentTxId: "tx" };
-    expect(outputStatus({ ...spent, spentHeight: null }, false)).toBe("pending");
-    expect(outputStatus({ ...spent, spentHeight: 42 }, false)).toBe("spent");
-    expect(outputStatus(spent, false)).toBe("spent");
+    expect(outputStatus({ ...spent, spentHeight: null })).toBe("pending");
+    expect(outputStatus({ ...spent, spentHeight: 42 })).toBe("spent");
+    expect(outputStatus(spent)).toBe("spent");
   });
 });
 

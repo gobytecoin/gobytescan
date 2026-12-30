@@ -279,7 +279,7 @@ export function DaoBudgetCards({
                 <DaoHint
                   description={
                     <>
-                      {metricNumber(currentBudget?.totalBudget, 8)} DASH
+                      {metricNumber(currentBudget?.totalBudget, 8)} GBX
                       available this cycle.
                     </>
                   }
@@ -289,7 +289,7 @@ export function DaoBudgetCards({
                     : currentBudget?.totalBudget == null
                       ? "—"
                       : metricNumber(currentBudget.totalBudget)}
-                  <span className="ml-1 text-sm font-medium">DASH</span>
+                  <span className="ml-1 text-sm font-medium">GBX</span>
                 </DaoHint>
               </p>
               {network === "mainnet" && (
@@ -301,13 +301,13 @@ export function DaoBudgetCards({
                 <div className="flex flex-wrap justify-between gap-x-3">
                   <dt className="text-muted-foreground">Requested</dt>
                   <dd className="tabular-nums">
-                    {metricNumber(currentBudget?.totalRequested)} DASH
+                    {metricNumber(currentBudget?.totalRequested)} GBX
                   </dd>
                 </div>
                 <div className="flex flex-wrap justify-between gap-x-3">
                   <dt className="text-muted-foreground">Projected</dt>
                   <dd className="tabular-nums">
-                    {metricNumber(allocation?.allocated)} DASH
+                    {metricNumber(allocation?.allocated)} GBX
                   </dd>
                 </div>
               </dl>
@@ -404,11 +404,11 @@ export function DaoBudgetCards({
           description="Budget remaining after projected funding."
           value={
             <DaoHint
-              description={`${metricNumber(allocation?.remaining, 8)} DASH remaining after projected funding. Unallocated funds are not created, rather than carried over to the next cycle.`}
+              description={`${metricNumber(allocation?.remaining, 8)} GBX remaining after projected funding. Unallocated funds are not created, rather than carried over to the next cycle.`}
             >
               <span>
                 {metricNumber(allocation?.remaining)}{" "}
-                <span className="font-medium">DASH</span>
+                <span className="font-medium">GBX</span>
               </span>
             </DaoHint>
           }

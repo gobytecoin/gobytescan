@@ -57,7 +57,7 @@ const columns: ColumnDef<ApiTransaction>[] = [
   {
     accessorKey: "amount",
     header: () => (
-      <InfoPopover label="Output (DASH)" trigger="Output (DASH)" side="right">
+      <InfoPopover label="Output (GBX)" trigger="Output (GBX)" side="right">
         Sum of all transaction outputs, including any change returned to the
         sender. This is not necessarily the amount sent to someone else.
       </InfoPopover>

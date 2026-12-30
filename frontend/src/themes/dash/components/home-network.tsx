@@ -86,7 +86,7 @@ function NetworkSection({ network }: { network: Network }) {
       <div className="grid items-center gap-8 xl:grid-cols-[minmax(0,442px)_minmax(0,1fr)] xl:gap-32">
         <div className="min-w-0">
           <p className="text-xl font-medium text-muted-foreground">
-            Dash Chain
+            GoByte Chain
           </p>
           <h2
             id={titleId}
@@ -95,8 +95,8 @@ function NetworkSection({ network }: { network: Network }) {
             <span className="font-extrabold text-brand">Network</span> Stats
           </h2>
           <p className="dash-body mt-3 text-muted-foreground">
-            Explore peers observed by the Dash network crawler, their locations,
-            client versions, and user agents.
+            Explore peers observed by the GoByte network crawler, their
+            locations, client versions, and user agents.
           </p>
           <Link
             to="/peers"
@@ -237,7 +237,7 @@ function NetworkSection({ network }: { network: Network }) {
         )}
         <div className="grid gap-4 lg:grid-cols-3">
           <PeerDistributionCard
-            title="Dash Core Versions"
+            title="GoByte Core Versions"
             loading={peers.isPending}
             facet="version"
             slices={data.distributions.version}

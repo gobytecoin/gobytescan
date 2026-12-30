@@ -1,8 +1,8 @@
 <div align="center">
 
-# Dashscan Web App
+# GoByteScan Web App
 
-**Blockchain explorer for the [Dash](https://www.dash.org/) network**
+**Blockchain explorer for the GoByte network**
 
 Browse blocks, transactions, masternodes, wallet addresses.
 
@@ -17,8 +17,8 @@ Browse blocks, transactions, masternodes, wallet addresses.
 **Prerequisites:** Node.js 24 LTS and npm 11. The Node version is recorded in
 `.nvmrc`; if you use nvm, run `nvm install` and `nvm use` from this directory.
 
-The frontend can use the public testnet API without a local database, Dash Core,
-API server, or indexer:
+The frontend needs a running GoByteScan API; the example settings use a local one
+on port 3005:
 
 ```bash
 npm ci
@@ -39,7 +39,7 @@ bypass dependency conflicts. The repository's API still uses its own Yarn setup.
 
 | Variable | Default/example | Purpose |
 | --- | --- | --- |
-| `DASHSCAN_API_URL` | `https://testnet.dashscan.pshenmic.dev` | API URL accessible from both the browser and the SSR server |
+| `GOBYTESCAN_API_URL` | `http://localhost:3005` | API URL accessible from both the browser and the SSR server |
 | `NETWORK` | `testnet` | Network label/query keys: `testnet` or `mainnet` |
 
 Vite loads `.env`, `.env.local`, and mode-specific env files. Shell environment
@@ -47,9 +47,9 @@ variables take precedence. Only these two values are explicitly exposed to the
 frontend; never put credentials in them. They are embedded at build time, so
 restart development after editing env files and rebuild production when changing
 the API or network. `NETWORK` does not select an API endpoint automatically:
-configure the matching `DASHSCAN_API_URL` too.
+configure the matching `GOBYTESCAN_API_URL` too.
 
-For a local API, set `DASHSCAN_API_URL=http://localhost:3005` and match `NETWORK`
+For a local API, set `GOBYTESCAN_API_URL=http://localhost:3005` and match `NETWORK`
 to your backend. Loading live data depends on that API being available.
 
 ## Scripts
@@ -100,7 +100,8 @@ and initial browser render agree even when the HTML was cached. The clock starts
 updating after hydration. Do not use the browser's default locale, time zone or
 `Date.now()` directly to produce initial page text.
 
-Dash is the only application theme, with light and dark color modes. Color mode
+The app has one theme, still called `dash` in the code to stay close to
+DashScan, with light and dark color modes. Color mode
 is stored locally; previous theme-selection cookies are ignored. Pages live in
 `src/themes/dash/pages`, while shared explorer components live in
 `src/components/explorer`. Map changes require checking both the masternode and
@@ -122,10 +123,10 @@ Do not apply `npm audit fix --force` without reviewing version/API changes.
 From the repository root:
 
 ```bash
-docker build -t dashscan-frontend \
-  --build-arg DASHSCAN_API_URL=https://testnet.dashscan.pshenmic.dev \
+docker build -t gobytescan-frontend \
+  --build-arg GOBYTESCAN_API_URL=http://localhost:3005 \
   --build-arg NETWORK=testnet frontend
-docker run --rm -p 3000:3000 dashscan-frontend
+docker run --rm -p 3000:3000 gobytescan-frontend
 ```
 
 The API URL must be browser-accessible, not a Docker-only hostname. The root

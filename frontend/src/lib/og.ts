@@ -82,7 +82,7 @@ export function buildOgSvg(payload: OgPayload): string {
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="1200" height="630" fill="url(#halo)"/>
   <g font-family="Manrope, system-ui, sans-serif" fill="#e9eef7">
-    <text x="80" y="120" font-size="22" letter-spacing="6" fill="#8aa0bd">DASHSCAN · ${escapeXml(label)}</text>
+    <text x="80" y="120" font-size="22" letter-spacing="6" fill="#8aa0bd">GOBYTESCAN · ${escapeXml(label)}</text>
     <rect x="80" y="148" width="180" height="3" fill="url(#accentLine)"/>
     <text x="80" y="260" font-size="${headline.fontSize}" font-weight="800" fill="#ffffff">${escapeXml(headline.text)}</text>
     ${
@@ -92,7 +92,7 @@ export function buildOgSvg(payload: OgPayload): string {
     }
     ${stats}
     <g transform="translate(80, 540)">
-      <text font-size="22" fill="#8aa0bd">dashscan.io</text>
+      <text font-size="22" fill="#8aa0bd">explorer.gobyte.network</text>
     </g>
     <g transform="translate(1040, 80)" fill="${accent}">
       <circle cx="40" cy="40" r="40" fill="${accent}" opacity="0.15"/>
@@ -158,12 +158,12 @@ function renderStats(payload: OgPayload): string {
     }
     case "transaction": {
       const amount =
-        payload.amount != null ? `${payload.amount.toFixed(4)} DASH` : "—";
+        payload.amount != null ? `${payload.amount.toFixed(4)} GBX` : "—";
       return stat(80, "Amount", amount);
     }
     case "address": {
       const balance =
-        payload.balance != null ? `${payload.balance.toFixed(4)} DASH` : "—";
+        payload.balance != null ? `${payload.balance.toFixed(4)} GBX` : "—";
       const tx = payload.txCount != null ? formatNumber(payload.txCount) : "—";
       return [stat(80, "Balance", balance), stat(480, "Transactions", tx)].join(
         "",
@@ -172,7 +172,7 @@ function renderStats(payload: OgPayload): string {
     case "masternode": {
       const collat =
         payload.collateral != null
-          ? `${formatNumber(payload.collateral)} DASH`
+          ? `${formatNumber(payload.collateral)} GBX`
           : "—";
       const status = payload.status ?? "—";
       return [stat(80, "Status", status), stat(480, "Collateral", collat)].join(

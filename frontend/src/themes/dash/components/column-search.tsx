@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { addressPatterns } from "@/lib/address-pattern";
 
 export function ColumnSearch({
   kind,
@@ -38,10 +39,7 @@ export function ColumnSearch({
     kind === "height"
       ? /^\d+$/.test(normalized) && Number.isSafeInteger(Number(normalized))
       : kind === "address"
-        ? (network === "mainnet"
-            ? /^[X7][1-9A-HJ-NP-Za-km-z]{33}$/
-            : /^[y8][1-9A-HJ-NP-Za-km-z]{33}$/
-          ).test(normalized)
+        ? addressPatterns[network ?? "testnet"].test(normalized)
         : /^[a-f\d]{64}$/i.test(normalized);
   const nextValue = !normalized
     ? undefined

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/blocks/$hashOrHeight")({
   component: BlockDetailRoute,
   head: ({ params }) => ({
     meta: [
-      { title: `Block ${params.hashOrHeight} | Dashscan` },
+      { title: `Block ${params.hashOrHeight} | GoByteScan` },
       { property: "og:title", content: `Block ${params.hashOrHeight}` },
       {
         property: "og:image",

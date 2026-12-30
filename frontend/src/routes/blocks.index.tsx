@@ -38,7 +38,7 @@ export const Route = createFileRoute("/blocks/")({
   loaderDeps: ({ search }) => search,
   component: BlocksListRoute,
   head: () => ({
-    meta: [{ title: "Blocks | Dashscan" }],
+    meta: [{ title: "Blocks | GoByteScan" }],
   }),
   loader: ({
     context,

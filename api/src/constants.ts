@@ -7,10 +7,24 @@ export const PROTX_OUTPOINT_MAP_LIFE_TIME = 1000 * 60 * 5;
 export const CONCENTRATION_DECIMALS = 12;
 
 export const SUPERBLOCK_INTERVALS = {
-  mainnet: 16616,
+  mainnet: 17280,
   testnet: 24,
   devnet: 24,
-  regtest: 20
+  regtest: 10
+}
+
+// GoByte governance constants from chainparams.cpp
+export const GOVERNANCE_MIN_QUORUM = {
+  mainnet: 10,
+  testnet: 1,
+}
+
+// Voting closes when the masternodes start proposing the superblock's payments.
+// GoByte Core has no RPC field for it: Sentinel sets it, see
+// is_govobj_maturity_phase() in https://github.com/gobytecoin/sentinel.
+export const VOTING_DEADLINE_BLOCKS_BEFORE_SB = {
+  mainnet: 1662,
+  testnet: 24,
 }
 
 export const GEOIP_DB_PATH = process.env.GEOIP_DB_PATH ?? 'geoip/dbip-city-ipv4.mmdb'
@@ -35,9 +49,10 @@ export const REDIS_VOTES_KEY_PART = 'dao:votes:'
 export const REDIS_AVAILABLE_KEY = 'peers:available';
 export const REDIS_UNAVAILABLE_KEY = 'peers:unavailable';
 
-// Dash reuses Bitcoin's extended-key version bytes: xprv/xpub on mainnet,
-// tprv/tpub on testnet. Checking them rejects a key from the wrong network,
-// which would otherwise derive addresses that can never match this index.
+// GoByte uses the same extended-key version bytes as Bitcoin/Dash:
+// xprv/xpub on mainnet, tprv/tpub on testnet. Checking them rejects a key from
+// the wrong network, which would otherwise derive addresses that can never
+// match this index.
 export const XPUB_VERSIONS = {
   mainnet: { private: 0x0488ade4, public: 0x0488b21e },
   testnet: { private: 0x04358394, public: 0x043587cf },
@@ -65,6 +80,11 @@ export const XPUB_CACHE_LIFE_TIME = 1000 * 60 * 60;
 // running, so a rolling deploy rescans instead of misreading them.
 export const XPUB_CACHE_VERSION = 2;
 
+export const NESTEX_API_URL = process.env.NESTEX_API_URL ?? 'https://api.nestex.one';
+// A page holds 100 trades. GBX has about 800 a day, so 24h take about 9 pages.
+export const NESTEX_MAX_TRADE_PAGES = 30;
+// 5m
+export const MARKET_TICKER_LIFE_TIME = 1000 * 60 * 5;
 // 1h
 export const MARKET_CACHE_LIFE_TIME = 1000 * 60 * 60;
 // 24h.
@@ -77,8 +97,8 @@ export const MARKET_FAILURE_LIFE_TIME = 1000 * 60;
 
 export const HEX64_RE = /^[0-9a-fA-F]{64}$/;
 export const INTEGER_RE = /^\d+$/;
-// Dash P2PKH: mainnet X, testnet y — P2SH: mainnet 7, testnet 8
+// GoByte P2PKH: mainnet G, testnet n — P2SH: mainnet 5, testnet 9
 export const ADDRESS_RE = {
-  mainnet: /^[X7][1-9A-HJ-NP-Za-km-z]{25,33}$/,
-  testnet: /^[y8][1-9A-HJ-NP-Za-km-z]{25,33}$/
+  mainnet: /^[G5][1-9A-HJ-NP-Za-km-z]{25,33}$/,
+  testnet: /^[n9][1-9A-HJ-NP-Za-km-z]{25,33}$/
 }

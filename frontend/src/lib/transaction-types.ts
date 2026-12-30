@@ -48,48 +48,6 @@ export const TRANSACTION_TYPES = [
     description: "Records a quorum commitment on the chain.",
     family: "consensus",
   },
-  {
-    id: 7,
-    name: "MASTERNODE_HARD_FORK_SIGNAL",
-    label: "MNHF Signal",
-    description: "Masternode hard fork signal.",
-    family: "consensus",
-  },
-  {
-    id: 8,
-    name: "ASSET_LOCK",
-    label: "Asset Lock",
-    description: "Locks DASH on Core for use as credits on Platform.",
-    family: "asset",
-  },
-  {
-    id: 9,
-    name: "ASSET_UNLOCK",
-    label: "Asset Unlock",
-    description: "Unlocks DASH on Core when withdrawing from Platform.",
-    family: "asset",
-  },
-  {
-    id: 10,
-    name: "PROVIDER_DISSOLVE",
-    label: "ProDisTx",
-    description: "Dissolves a shared masternode.",
-    family: "provider",
-  },
-  {
-    id: 11,
-    name: "PROVIDER_UPDATE_SHARE",
-    label: "ProUpShareTx",
-    description: "Updates a masternode share.",
-    family: "provider",
-  },
-  {
-    id: 12,
-    name: "PROVIDER_UPDATE_SHARED_REGISTRAR",
-    label: "ProUpSharedRegTx",
-    description: "Updates shared masternode registration.",
-    family: "provider",
-  },
 ] as const;
 
 export const TRANSACTION_TYPE_VALUES = TRANSACTION_TYPES.map(
@@ -122,7 +80,6 @@ const FAMILY_STYLES = {
     "border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-300",
   consensus:
     "border-cyan-500/20 bg-cyan-500/10 text-cyan-800 dark:text-cyan-300",
-  asset: "border-teal-500/20 bg-teal-500/10 text-teal-800 dark:text-teal-300",
 };
 
 export function getTransactionType(type: TransactionType) {

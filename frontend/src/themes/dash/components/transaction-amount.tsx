@@ -6,7 +6,7 @@ export function TransactionAmount({ value }: { value: number | null }) {
   ) : (
     <span className="tabular-nums">
       {metricDuffs(value)}{" "}
-      <span className="text-xs font-medium text-muted-foreground">DASH</span>
+      <span className="text-xs font-medium text-muted-foreground">GBX</span>
     </span>
   );
 }

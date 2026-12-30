@@ -9,6 +9,7 @@ import MasternodesDAO from "../dao/MasternodesDAO";
 import GeoIPService from "../services/GeoIPService";
 import {Cache} from "../cache";
 import {calculateInterval} from "../utils";
+import {NETWORK, VOTING_DEADLINE_BLOCKS_BEFORE_SB} from "../constants";
 import Intervals from "../enums/Intervals";
 import {GovernanceVoteBody} from "./types";
 
@@ -153,7 +154,8 @@ export default class GovernanceController {
     const nextSuperblockTimeSec = Math.floor(nextSuperblockTimeMs / 1000)
 
     const avgBlockMs = cycleMs / governanceInfo.superblockcycle
-    const votingDeadline = new Date(nextSuperblockTimeMs - governanceInfo.superblockmaturitywindow * avgBlockMs)
+    const votingDeadlineBlocks = VOTING_DEADLINE_BLOCKS_BEFORE_SB[NETWORK]
+    const votingDeadline = new Date(nextSuperblockTimeMs - votingDeadlineBlocks * avgBlockMs)
 
     const proposals = allProposals.filter(p =>
       p.objectType === 'Proposal' &&

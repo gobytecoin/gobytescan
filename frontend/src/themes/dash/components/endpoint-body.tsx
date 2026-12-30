@@ -190,7 +190,7 @@ export function EndpointBody({
         )}
         {path === "/supply" && (
           <p className="text-muted-foreground">
-            totalSupply is a string in duffs (100 million duffs = 1 DASH).
+            totalSupply is a string in the smallest unit (100 million = 1 GBX).
           </p>
         )}
         {path === "/xpub/transactions" && (

@@ -1,13 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useStore } from "@tanstack/react-store";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Hint } from "@/components/ui/tooltip";
 import type {
-  ApiAssetLockTxPayload,
-  ApiAssetUnlockTxPayload,
   ApiCbTxPayload,
   ApiExtraPayload,
-  ApiMnHfTxPayload,
   ApiProRegTxPayload,
   ApiProUpRegTxPayload,
   ApiProUpRevTxPayload,
@@ -19,12 +16,10 @@ import { payoutAddress } from "@/lib/payout-address";
 import { appStore } from "@/lib/store";
 import { CopyButton } from "@/themes/dash/components/copy-button";
 import { InfoPopover } from "@/themes/dash/components/info-popover";
-import { TransactionAmount } from "@/themes/dash/components/transaction-amount";
 import {
   DetailRow as PayloadRow,
   TransactionCard,
 } from "@/themes/dash/components/transaction-card";
-import { metricDuffs } from "@/themes/dash/lib/home-metrics";
 import { transactionAmount } from "@/themes/dash/lib/transaction-detail";
 
 const REVOCATION_REASONS: Record<number, string> = {
@@ -105,84 +100,8 @@ function renderPayloadBody(
       return (
         <QcTxBody p={payload as ApiQcTxPayload} blockHeight={blockHeight} />
       );
-    case 7:
-      return <MnHfTxBody p={payload as ApiMnHfTxPayload} />;
-    case 8:
-      return "outputs" in payload ? <AssetLockTxBody p={payload} /> : <Muted />;
-    case 9:
-      return "requestedHeight" in payload ? (
-        <AssetUnlockTxBody p={payload} />
-      ) : (
-        <Muted />
-      );
-    case 11:
-      if ("shareIndex" in payload)
-        return (
-          <>
-            <PayloadRow label="Share" description="Share index">
-              {payload.shareIndex}
-            </PayloadRow>
-            <PayloadRow label="Reward" description="Reward script">
-              <HexValue value={payload.scriptReward} />
-            </PayloadRow>
-          </>
-        );
-      break;
-    case 12:
-      if ("pubKeyOperator" in payload && "sigs" in payload)
-        return (
-          <>
-            <PayloadRow label="Operator" description="Operator public key">
-              <HexValue value={payload.pubKeyOperator} />
-            </PayloadRow>
-            <PayloadRow label="Voting" description="Voting key ID">
-              <HexValue value={payload.keyIdVoting} />
-            </PayloadRow>
-            <PayloadRow label="Signatures">{payload.sigs.length}</PayloadRow>
-          </>
-        );
-      break;
-    case 10:
-      if ("actorIndex" in payload && Array.isArray(payload.sigs)) {
-        return (
-          <>
-            <PayloadRow label="Actor" description="Actor index">
-              {payload.actorIndex}
-            </PayloadRow>
-            <PayloadRow label="Signatures" align="start">
-              {payload.sigs.length ? (
-                <ul className="grid min-w-0 flex-1 gap-1">
-                  {payload.sigs.map((signature) => (
-                    <li key={signature} className="min-w-0">
-                      <HexValue value={signature} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Muted />
-              )}
-            </PayloadRow>
-          </>
-        );
-      }
-      break;
   }
   return <PayloadRow label="Details">Unrecognized payload</PayloadRow>;
-}
-
-function NestedGroup({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="py-2">
-      <dt className="text-muted-foreground">{title}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
 }
 
 function Muted() {
@@ -297,17 +216,14 @@ function ServiceValue({
 }: {
   service: ApiProRegTxPayload | ApiProUpServTxPayload;
 }) {
-  const entries = service.netInfo?.entries.core_p2p ?? [
-    { address: service.ipAddress, port: service.port },
-  ];
-  const endpoints = entries.flatMap(({ address, port }) =>
-    address && port
-      ? [`${address.includes(":") ? `[${address}]` : address}:${port}`]
-      : [],
-  );
-  return endpoints.length ? (
-    <Hint content={endpoints.join(", ")}>
-      <span className="truncate font-mono">{endpoints.join(", ")}</span>
+  const { ipAddress, port } = service;
+  const endpoint =
+    ipAddress && port
+      ? `${ipAddress.includes(":") ? `[${ipAddress}]` : ipAddress}:${port}`
+      : null;
+  return endpoint ? (
+    <Hint content={endpoint}>
+      <span className="truncate font-mono">{endpoint}</span>
     </Hint>
   ) : (
     <Muted />
@@ -324,29 +240,6 @@ function ProRegTxBody({ p }: { p: ApiProRegTxPayload }) {
   const internalCollateral = /^0{64}$/.test(p.collateralOutpoint?.txId ?? "");
   return (
     <>
-      {p.shares?.length ? (
-        <NestedGroup title="Shared masternode · collateral shares">
-          <ol className="divide-y divide-border">
-            {p.shares.map((share, index) => (
-              <li
-                key={`${index}-${share.keyIdOwner}`}
-                className="grid min-w-0 gap-1 py-2 text-sm"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <span>Share #{index}</span>
-                  <TransactionAmount value={transactionAmount(share.amount)} />
-                </div>
-                <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
-                  <span className="shrink-0 text-muted-foreground">
-                    Owner key ID
-                  </span>
-                  <HexValue value={share.keyIdOwner} />
-                </div>
-              </li>
-            ))}
-          </ol>
-        </NestedGroup>
-      ) : null}
       <PayloadRow label="Type">{p.type}</PayloadRow>
       {internalCollateral ? (
         <PayloadRow label="Collateral" description="Collateral output">
@@ -446,23 +339,6 @@ function CoinbasePayload({
       : null;
   return (
     <>
-      {p.creditPoolBalance != null && (
-        <PayloadRow
-          label={
-            <InfoPopover label="Platform credit pool" trigger="Pool">
-              Total DASH in the Platform credit pool at this block, not a
-              payment from this transaction.
-            </InfoPopover>
-          }
-        >
-          <Hint content={`${metricDuffs(p.creditPoolBalance)} DASH`}>
-            <span>
-              {metricDuffs(p.creditPoolBalance, 2)}{" "}
-              <span className="text-xs text-muted-foreground">DASH</span>
-            </span>
-          </Hint>
-        </PayloadRow>
-      )}
       {(
         [
           [
@@ -471,25 +347,12 @@ function CoinbasePayload({
             p.merkleRootMNList,
           ],
           ["Quorums", "Merkle root of active quorums", p.merkleRootQuorums],
-          [
-            "Unlocks",
-            "Merkle root of eligible AssetUnlock transactions in this block",
-            p.merkleRootAssetUnlocks,
-          ],
         ] as const
       ).map(
         ([label, description, value]) =>
           value != null && (
             <PayloadRow key={label} label={label} description={description}>
-              {label === "Unlocks" && /^0{64}$/.test(value) ? (
-                <PayloadValue value={value} label="Copy zero asset unlock root">
-                  <InfoPopover label="No eligible asset unlocks" trigger="None">
-                    No eligible AssetUnlock transactions. The root is zero.
-                  </InfoPopover>
-                </PayloadValue>
-              ) : (
-                <HexValue value={value} />
-              )}
+              <HexValue value={value} />
             </PayloadRow>
           ),
       )}
@@ -571,74 +434,6 @@ function QcTxBody({
       </PayloadRow>
       <PayloadRow label="Multisig" description="Member signature">
         <HexValue value={c.sig} />
-      </PayloadRow>
-    </>
-  );
-}
-
-function MnHfTxBody({ p }: { p: ApiMnHfTxPayload }) {
-  return (
-    <>
-      <PayloadRow label="Bit" description="Version bit">
-        {p.commitment.versionBit}
-      </PayloadRow>
-      <PayloadRow label="Quorum" description="Quorum hash">
-        <HexValue value={p.commitment.quorumHash} />
-      </PayloadRow>
-      <PayloadRow label="Signature">
-        <HexValue value={p.commitment.sig} />
-      </PayloadRow>
-    </>
-  );
-}
-
-function AssetLockTxBody({ p }: { p: ApiAssetLockTxPayload }) {
-  if (!p.outputs?.length)
-    return (
-      <PayloadRow label="Credits" description="Credit outputs">
-        None available
-      </PayloadRow>
-    );
-  return p.outputs.map((output, index) => {
-    const keyHash =
-      /^OP_DUP OP_HASH160 (?:OP_PUSHBYTES_20 )?([a-f0-9]{40}) OP_EQUALVERIFY OP_CHECKSIG$/i.exec(
-        output.script,
-      )?.[1];
-    return (
-      <Fragment key={`${index}-${output.script}`}>
-        <PayloadRow
-          label={p.outputs.length === 1 ? "Locked" : `Credit #${index}`}
-        >
-          <TransactionAmount value={transactionAmount(output.satoshis)} />
-        </PayloadRow>
-        <PayloadRow
-          label={keyHash ? "Key" : "Script"}
-          description={keyHash ? "Public key hash" : "Locking script"}
-        >
-          <HexValue value={keyHash ?? output.script} />
-        </PayloadRow>
-      </Fragment>
-    );
-  });
-}
-
-function AssetUnlockTxBody({ p }: { p: ApiAssetUnlockTxPayload }) {
-  return (
-    <>
-      <PayloadRow label="Index" description="Unlock index">
-        {p.index}
-      </PayloadRow>
-      <PayloadRow label="Height" description="Requested height">
-        <HeightPill height={p.requestedHeight} />
-      </PayloadRow>
-      <PayloadRow label="Fee" description="Unlock fee">
-        <TransactionAmount value={transactionAmount(p.fee)} />
-      </PayloadRow>
-      <PayloadRow label="Quorum" description="Quorum hash">
-        <HexValue value={p.quorumHash} />
-      </PayloadRow>
-      <PayloadRow label="Signature" description="Quorum signature">
-        <HexValue value={p.quorumSig} />
       </PayloadRow>
     </>
   );

@@ -1,12 +1,10 @@
 import {
   Activity,
-  Boxes,
   Coins,
   Cpu,
   Database,
   Gauge,
   Globe,
-  Layers,
   type LucideIcon,
   Server,
   Shuffle,
@@ -36,12 +34,9 @@ const groups: Record<string, [MetricKey, LucideIcon][]> = {
   Nodes: [
     ["masternodes", Server],
     ["masternodesEnabled", Server],
-    ["evonodes", Boxes],
-    ["evonodesEnabled", Boxes],
     ["peers", Globe],
   ],
-  "Supply & Platform": [
-    ["creditPoolBalance", Layers],
+  Supply: [
     ["utxoCount", Database],
     ["utxoAmount", Coins],
   ],

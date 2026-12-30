@@ -20,9 +20,7 @@ export function AddressOverview({ detail }: { detail: ApiAddressDetail }) {
         </h2>
         <p className="mt-1 wrap-anywhere text-2xl font-bold tabular-nums text-accent sm:text-3xl">
           {metricDuffs(detail.balance)}{" "}
-          <span className="text-sm font-medium text-muted-foreground">
-            DASH
-          </span>
+          <span className="text-sm font-medium text-muted-foreground">GBX</span>
         </p>
         <dl className="mt-3 flex flex-wrap gap-2">
           {[
@@ -43,7 +41,7 @@ export function AddressOverview({ detail }: { detail: ApiAddressDetail }) {
               <dd className="min-w-0 wrap-anywhere text-right text-sm font-semibold tabular-nums">
                 {metricDuffs(value)}{" "}
                 <span className="text-xs font-normal text-muted-foreground">
-                  DASH
+                  GBX
                 </span>
               </dd>
             </div>

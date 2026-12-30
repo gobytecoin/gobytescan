@@ -41,8 +41,8 @@ export function formatDateTime(
 
 export function formatDash(duffs: number): string {
   const dash = duffs / DUFFS_PER_DASH;
-  if (dash >= 1) return `${dash.toFixed(2)} DASH`;
-  return `${dash.toFixed(4)} DASH`;
+  if (dash >= 1) return `${dash.toFixed(2)} GBX`;
+  return `${dash.toFixed(4)} GBX`;
 }
 
 export function sumVOut(vOut: ApiVOut[] | undefined | null): number {
@@ -68,20 +68,12 @@ export function formatCompactUsdShort(value: number): string {
   return `$${Math.round(value)}`;
 }
 
-export function getMnTypeBadgeStyle(type: string): string {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "evolution" || t === "highperformance") {
-    return "border-accent bg-[#4C7EFF1F] text-accent";
-  }
+export function getMnTypeBadgeStyle(_type: string): string {
   return "border-border bg-muted/50 text-muted-foreground";
 }
 
 export function getMnTypeLabel(type: string): string {
-  const t = type.toLowerCase();
-  if (t === "evo" || t === "evolution" || t === "highperformance")
-    return "Evonode";
-  if (t === "regular") return "Regular";
-  return type;
+  return type.toLowerCase() === "regular" ? "Regular" : type;
 }
 
 export function getMnStatusBadgeStyle(status: string): string {
@@ -100,20 +92,12 @@ export function getMnStatusLabel(status: string): string {
 }
 
 export type MnStatusBucket = "enabled" | "banned" | "other";
-export type MnTypeBucket = "regular" | "evo";
 
 export function getMnStatusBucket(status: string): MnStatusBucket {
   const s = status.toUpperCase();
   if (s === "ENABLED") return "enabled";
   if (s.includes("BANNED")) return "banned";
   return "other";
-}
-
-export function getMnTypeBucket(type: string): MnTypeBucket {
-  const t = type.toLowerCase();
-  return t === "evo" || t === "evolution" || t === "highperformance"
-    ? "evo"
-    : "regular";
 }
 
 export function getIp(address: string): string {

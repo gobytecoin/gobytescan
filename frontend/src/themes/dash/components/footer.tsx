@@ -3,17 +3,17 @@ import { useNow } from "@/components/render-clock";
 
 const SOCIAL_LINKS = [
   {
-    href: "https://github.com/pshenmic/dashscan",
+    href: "https://github.com/gobytecoin/gobytescan",
     icon: "/icons/socials/github.svg",
     label: "GitHub",
   },
   {
-    href: "https://twitter.com/Dashpay",
+    href: "https://x.com/gobytenetwork",
     icon: "/icons/socials/x.svg",
     label: "X",
   },
   {
-    href: "https://discordapp.com/invite/PXbUxJB",
+    href: "https://discord.gg/MrPJewu2b2",
     icon: "/icons/socials/discord.svg",
     label: "Discord",
   },
@@ -65,14 +65,15 @@ export default function Footer() {
             }}
           />
           <div className="flex min-w-0 flex-col gap-2">
-            <span
-              role="img"
-              aria-label="Pshenmic"
-              className="h-2 w-[95px] bg-foreground"
-              style={{
-                mask: "url(/icons/footer/pshenmic.svg) center / contain no-repeat",
-              }}
-            />
+            <a
+              href="https://github.com/pshenmic/dashscan"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              Based on DashScan by pshenmic
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
             <time
               dateTime={formatters ? new Date(now).toISOString() : undefined}
               className="min-h-3 text-xs leading-normal text-muted-foreground [overflow-wrap:anywhere]"
@@ -113,7 +114,7 @@ export default function Footer() {
           ))}
         </nav>
         <p className="text-xs text-muted-foreground lg:justify-self-end lg:text-right">
-          {year} © DashScan Explorer
+          {year} © GoByteScan Explorer
         </p>
       </div>
     </footer>

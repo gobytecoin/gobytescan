@@ -33,10 +33,7 @@ function DaoVotes({
             {metricNumber(threshold, 0)}
           </p>
           <p>Abstain: {metricNumber(proposal.abstainCount, 0)}</p>
-          <p>
-            Net Yes = Yes − No. Regular masternodes have weight 1; evonodes have
-            weight 4.
-          </p>
+          <p>Net Yes = Yes − No. Every masternode has one vote.</p>
         </div>
       }
     >
@@ -159,7 +156,7 @@ export function DaoLeaderboard({
                 <p className="whitespace-nowrap text-sm sm:text-right">
                   <FormattedAmount
                     value={formatProposalAmount(proposal.paymentAmount)}
-                    unit="DASH"
+                    unit="GBX"
                   />
                 </p>
                 <p className="whitespace-nowrap text-right text-sm text-muted-foreground">
@@ -224,11 +221,11 @@ export function DaoProposalsTable({
                       <DaoHint
                         description={
                           label === "Requested"
-                            ? "DASH requested per budget cycle."
+                            ? "GBX requested per budget cycle."
                             : "End of the payment period (UTC)."
                         }
                       >
-                        {label === "Requested" ? "Requested (DASH)" : label}
+                        {label === "Requested" ? "Requested (GBX)" : label}
                       </DaoHint>
                     ) : (
                       label

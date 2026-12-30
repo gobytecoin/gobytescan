@@ -126,7 +126,7 @@ export function peerNetworkData(peers: ApiPeer[]) {
       label: client.name,
     })),
     version: clients
-      .filter((client) => client.name === "Dash Core")
+      .filter((client) => client.name === "GoByte Core")
       .map((client) => ({
         id: client.id,
         value: client.version,

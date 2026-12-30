@@ -1,5 +1,4 @@
 import { HomeAddresses } from "@/themes/dash/components/home-addresses";
-import { HomeAssets } from "@/themes/dash/components/home-assets";
 import { HomeBlocks } from "@/themes/dash/components/home-blocks";
 import { HomeCoinJoin } from "@/themes/dash/components/home-coinjoin";
 import { HomeDao } from "@/themes/dash/components/home-dao";
@@ -19,7 +18,6 @@ export default function HomePage() {
         <HomeTransactions />
         <HomeAddresses />
         <HomeDao />
-        <HomeAssets />
         <HomeCoinJoin />
         <HomeMasternodes />
         <HomeNetwork />

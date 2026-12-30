@@ -29,7 +29,7 @@ export const Route = createFileRoute("/address/$address")({
   component: AddressDetailRoute,
   head: ({ params }) => ({
     meta: [
-      { title: `Address ${params.address.slice(0, 12)}... | Dashscan` },
+      { title: `Address ${params.address.slice(0, 12)}... | GoByteScan` },
       {
         property: "og:title",
         content: `Address ${params.address.slice(0, 12)}…`,

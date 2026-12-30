@@ -126,7 +126,7 @@ function AddressTable({
               scope="col"
               className="whitespace-nowrap border-b border-foreground/8 px-3 pb-3 pt-2 text-right font-medium"
             >
-              Balance (DASH)
+              Balance (GBX)
             </th>
             {ranked ? (
               <th
@@ -288,7 +288,7 @@ export function HomeAddresses() {
       <div className="flex min-w-0 flex-col gap-10 lg:gap-16">
         <div className="flex min-h-[221px] flex-col justify-center lg:max-w-[554px]">
           <p className="text-xl font-medium text-muted-foreground">
-            Dash Chain
+            GoByte Chain
           </p>
           <h2
             id={titleId}
@@ -298,7 +298,7 @@ export function HomeAddresses() {
           </h2>
           <p className="dash-body mt-3 text-muted-foreground">
             Look up balances, incoming and outgoing transactions, and the
-            complete history of any Dash address.
+            complete history of any GoByte address.
           </p>
           <Link
             to="/addresses"
@@ -320,7 +320,7 @@ export function HomeAddresses() {
                   : rich.isError && !rich.data
                     ? "Unavailable"
                     : unspentAmount != null
-                      ? `≈ ${formatCompact(Number(BigInt(unspentAmount) / 100_000_000n))} DASH`
+                      ? `≈ ${formatCompact(Number(BigInt(unspentAmount) / 100_000_000n))} GBX`
                       : "—"
               }
               detail={utxoDetail}

@@ -112,7 +112,7 @@ export function TransactionActivityPanel({
       {(["confirmed", "fees"] as const).map((key) => {
         const confirmed = key === "confirmed";
         const query = confirmed ? counts : fees;
-        const label = confirmed ? "Confirmed per day" : "Fees per day · DASH";
+        const label = confirmed ? "Confirmed per day" : "Fees per day · GBX";
         const color = confirmed ? "var(--chart-1)" : "var(--chart-2)";
         return (
           <div key={key} className="@container min-w-0">
@@ -278,7 +278,7 @@ export function TransactionActivityPanel({
                                 Confirmed: {metricNumber(row.confirmed, 0)} TX
                               </span>
                             ) : (
-                              <span>Fees: {metricDuffs(row.duffs)} DASH</span>
+                              <span>Fees: {metricDuffs(row.duffs)} GBX</span>
                             )}
                           </div>
                         ) : null;

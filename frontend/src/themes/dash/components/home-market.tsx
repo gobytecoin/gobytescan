@@ -96,7 +96,7 @@ export function HomeMarket() {
       <div className="dash-home-panel relative -mt-3 flex min-h-[126px] min-w-0 items-center justify-between gap-6 rounded-3xl px-6 pb-4 pt-5">
         <div className="min-w-0 space-y-2">
           <h3 className="dash-body-compact text-muted-foreground">
-            Dash Price (USD)
+            GoByte Price (USD)
           </h3>
           <p
             aria-busy={price.isPending}
@@ -156,7 +156,7 @@ export function HomeMarket() {
                     <p>{formatDateTime(point.timestamp * 1000)}</p>
                   </>
                 )}
-                ariaLabel="Dash price history in USD over the last day"
+                ariaLabel="GoByte price history in USD over the last day"
                 formatYLabel={(value) => `$${metricNumber(value)}`}
                 minimumMax={0}
               />

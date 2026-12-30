@@ -164,7 +164,7 @@ export function BlocksOverview({ network }: { network: Network }) {
             compact
             label="Difficulty"
             icon={Gauge}
-            description="Current mining difficulty reported by Dash Core. Difficulty has no unit."
+            description="Current mining difficulty reported by GoByte Core. Difficulty has no unit."
             detail={
               <InfoPopover
                 label="About average difficulty"
@@ -220,7 +220,7 @@ export function BlocksOverview({ network }: { network: Network }) {
                         <span className="font-medium text-foreground">
                           <MetricValue
                             value={metricDuffs(averageFees)}
-                            unit="DASH"
+                            unit="GBX"
                           />
                         </span>
                       </>
@@ -228,7 +228,7 @@ export function BlocksOverview({ network }: { network: Network }) {
                   >
                     {averageFees == null
                       ? "A complete fee sample is not available."
-                      : `${sampleDescription} Rounded to the nearest duff.`}
+                      : `${sampleDescription} Rounded to 8 decimals.`}
                   </InfoPopover>
                 )
               }
@@ -240,7 +240,7 @@ export function BlocksOverview({ network }: { network: Network }) {
                 reward.data.height === rewardHeight &&
                 reward.data[field] != null ? (
                 <Hint
-                  content={`${metricDuffs(reward.data[field])} DASH · Block #${rewardHeight}`}
+                  content={`${metricDuffs(reward.data[field])} GBX · Block #${rewardHeight}`}
                 >
                   <span>
                     <MetricValue
@@ -248,7 +248,7 @@ export function BlocksOverview({ network }: { network: Network }) {
                         reward.data[field],
                         field === "subsidy" ? 2 : 8,
                       )}
-                      unit="DASH"
+                      unit="GBX"
                     />
                   </span>
                 </Hint>
@@ -264,7 +264,8 @@ export function BlocksOverview({ network }: { network: Network }) {
       <div className="flex min-w-0 flex-col gap-3 sm:px-2 lg:pl-0 xl:gap-2">
         <div className="dash-heading-scrim ml-4 flex flex-wrap items-baseline gap-2 text-base font-medium text-muted-foreground">
           <InfoPopover label="Latest Superblock" trigger="Latest Superblock">
-            A Dash block that pays funded proposals.
+            A block every 17,280 blocks, about once a month, that can pay funded
+            proposals.
           </InfoPopover>
           <Height
             value={chain.data?.latestSuperblockHeight}

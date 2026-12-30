@@ -150,9 +150,6 @@ export default function ProposalDetailPage({ hash }: { hash: string }) {
     URL.canParse(proposal.url)
       ? new URL(proposal.url)
       : null;
-  const isDashCentral =
-    source?.origin === "https://www.dashcentral.org" ||
-    source?.origin === "https://dashcentral.org";
   const start = proposal.startEpoch == null ? null : proposal.startEpoch * 1000;
   const upcoming = start != null && start > now * 1000;
   const end = proposal.endEpoch == null ? null : proposal.endEpoch * 1000;
@@ -208,24 +205,14 @@ export default function ProposalDetailPage({ hash }: { hash: string }) {
               <span className="text-muted-foreground">Submitted</span>
               {date(proposal.creationTime)}
             </p>
-            {(isDashCentral || network === "mainnet") && (
+            {source && (
               <a
                 className={`${metadataBadge} ml-auto hover:text-accent focus-visible:outline-2 focus-visible:outline-ring`}
-                href={
-                  isDashCentral
-                    ? source.href
-                    : "https://www.dashcentral.org/budget"
-                }
+                href={source.href}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img
-                  src="/icons/dashcentral.png"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-                {isDashCentral ? "DashCentral" : "DashCentral budget"}
+                {source.hostname}
                 <ExternalLink aria-hidden="true" className="size-3.5" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
@@ -251,7 +238,7 @@ export default function ProposalDetailPage({ hash }: { hash: string }) {
                 <dd className={`${metricValue} break-words text-brand`}>
                   {number(proposal.paymentAmount)}{" "}
                   <span className="text-xl font-medium text-muted-foreground">
-                    DASH
+                    GBX
                   </span>
                 </dd>
                 {network === "mainnet" &&

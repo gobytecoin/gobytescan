@@ -34,13 +34,13 @@ const publicHtmlRouteRules = Object.fromEntries(
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const apiUrl = (
-    process.env.DASHSCAN_API_URL ??
-    env.DASHSCAN_API_URL ??
-    "https://testnet.dashscan.pshenmic.dev"
+    process.env.GOBYTESCAN_API_URL ??
+    env.GOBYTESCAN_API_URL ??
+    "http://localhost:3005"
   ).replace(/\/+$/, "");
   return {
     define: {
-      "process.env.DASHSCAN_API_URL": JSON.stringify(apiUrl),
+      "process.env.GOBYTESCAN_API_URL": JSON.stringify(apiUrl),
       "process.env.NETWORK": JSON.stringify(process.env.NETWORK ?? env.NETWORK),
     },
     plugins: [

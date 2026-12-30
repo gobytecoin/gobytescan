@@ -23,18 +23,7 @@ export function transactionAmount(value: unknown): number | null {
   return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
 }
 
-export function outputStatus(output: ApiVOut, hasPlatformPool: boolean) {
-  if (
-    hasPlatformPool &&
-    output.scriptPubKeyASM === "OP_RETURN" &&
-    output.value > 0
-  ) {
-    return "platform";
-  }
-  return spendStatus(output);
-}
-
-function spendStatus(output: ApiVOut) {
+export function outputStatus(output: ApiVOut) {
   const { scriptPubKeyASM, spentTxId, spentHeight } = output;
   if (scriptPubKeyASM?.startsWith("OP_RETURN")) return "unspendable";
   if (spentTxId === null) return "unspent";
@@ -50,7 +39,7 @@ function addAmount(total: number | null, amount: number | null) {
 
 export function outputSummary(outputs: ApiVOut[]) {
   const groups: Record<
-    ReturnType<typeof spendStatus>,
+    ReturnType<typeof outputStatus>,
     { count: number; amount: number | null }
   > = {
     spent: { count: 0, amount: 0 },
@@ -62,7 +51,7 @@ export function outputSummary(outputs: ApiVOut[]) {
   let total: number | null = 0;
   const transactions = new Set<string>();
   for (const output of outputs) {
-    const status = spendStatus(output);
+    const status = outputStatus(output);
     const amount = transactionAmount(output.value);
     const group = groups[status];
     group.count++;
@@ -99,7 +88,7 @@ export function transactionTotals(transaction: ApiTransaction) {
           0,
         )
       : null;
-  const monetary = type !== 6 && type !== 7;
+  const monetary = type !== 6;
   const summary =
     monetary && !transaction.extraPayload && transaction.vOut?.length
       ? outputSummary(transaction.vOut)
@@ -114,20 +103,14 @@ export function transactionTotals(transaction: ApiTransaction) {
       : null;
   const feeApplicable = !coinbase && monetary;
   const fee =
-    type === 9 && transaction.extraPayload && "fee" in transaction.extraPayload
-      ? transactionAmount(transaction.extraPayload.fee)
-      : feeApplicable &&
-          ((type >= 0 && type <= 4) || type === 8) &&
-          input !== null &&
-          output !== null &&
-          input >= output
-        ? input - output
-        : null;
-  const platformReward =
-    coinbase &&
-    !!transaction.extraPayload &&
-    "creditPoolBalance" in transaction.extraPayload &&
-    transaction.extraPayload.creditPoolBalance != null;
+    feeApplicable &&
+    type >= 0 &&
+    type <= 4 &&
+    input !== null &&
+    output !== null &&
+    input >= output
+      ? input - output
+      : null;
   return {
     input,
     output,
@@ -135,7 +118,6 @@ export function transactionTotals(transaction: ApiTransaction) {
     coinbase,
     monetary,
     feeApplicable,
-    platformReward,
     summary,
   };
 }

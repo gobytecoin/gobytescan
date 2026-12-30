@@ -183,14 +183,14 @@ export function TransactionsListTable({
         accessorKey: "amount",
         header: () => (
           <ColumnLabel
-            label="Output (DASH)"
+            label="Output (GBX)"
             description="Sum of all outputs, including change."
           />
         ),
         cell: ({ row }) => (
           <FormattedAmount
             emphasized
-            value={transactionAmount(row.original.amount).replace(/ DASH$/, "")}
+            value={transactionAmount(row.original.amount).replace(/ GBX$/, "")}
           />
         ),
       },

@@ -15,7 +15,7 @@ const descriptions: Record<string, string> = {
   signature:
     "Required. Base64-encoded 65-byte signature from the masternode voting key.",
   height: "Required. Block height on the selected network.",
-  address: "Required. A Dash Core address on the selected network.",
+  address: "Required. A GoByte Core address on the selected network.",
   proTxHash: "Required. Masternode provider registration transaction hash.",
   currency: "Required. Quote currency: usd or btc.",
   timestamp_start: "Start of the time window, as an ISO 8601 timestamp.",
@@ -23,11 +23,11 @@ const descriptions: Record<string, string> = {
   intervals_count: "Number of time buckets, from 2 to 100.",
   running_total: "Return cumulative totals instead of per-interval counts.",
   transaction_type:
-    "Core transaction type, such as CLASSIC, COINBASE or ASSET_LOCK.",
+    "Core transaction type, such as CLASSIC, COINBASE or PROVIDER_REGISTRATION.",
   block_height: "Restrict results to a block height (minimum 1).",
   coinjoin: "Filter by CoinJoin classification (true or false).",
   multisig: "Filter by multisig classification (true or false).",
-  addresses: "Required. Comma-separated list of up to 100 Dash addresses.",
+  addresses: "Required. Comma-separated list of up to 100 GoByte addresses.",
   country: "Two-letter country code, such as US.",
   status: "Masternode status: ENABLED or POSE_BANNED.",
   type: "Masternode type: REGULAR or EVO.",
@@ -96,7 +96,7 @@ export function statusRows({ path, params, method }: Endpoint) {
       params.includes("xpub")
         ? "Invalid request body or extended public key for this network."
         : method === "POST"
-          ? "Invalid request or rejection by Dash Core."
+          ? "Invalid request or rejection by GoByte Core."
           : params.includes("timestamp_start")
             ? "Invalid parameters or start timestamp later than end timestamp."
             : "Invalid request parameters.",
@@ -115,6 +115,6 @@ export function statusRows({ path, params, method }: Endpoint) {
   else if (/^\/(price|marketcap|volume)\//.test(path))
     rows.push(["503", "Market data provider unavailable."]);
   else if (rpcRoutes.has(path))
-    rows.push(["503", "Dash Core backend unavailable."]);
+    rows.push(["503", "GoByte Core backend unavailable."]);
   return rows;
 }

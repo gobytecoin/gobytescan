@@ -48,7 +48,7 @@ const estimateDateOptions = {
 function funds(value: number | null | undefined, maximumFractionDigits = 2) {
   return value == null
     ? "—"
-    : `${formatNumber(value, { maximumFractionDigits })} DASH`;
+    : `${formatNumber(value, { maximumFractionDigits })} GBX`;
 }
 
 function BudgetBadge({
@@ -232,7 +232,7 @@ export default function BudgetPage() {
                           maximumFractionDigits: 2,
                         })}
                         <span className="text-sm font-medium text-muted-foreground">
-                          DASH
+                          GBX
                         </span>
                       </button>
                     </TooltipTrigger>

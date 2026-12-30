@@ -71,7 +71,7 @@ export const Route = createFileRoute("/transactions/")({
   loaderDeps: ({ search }) => search,
   component: TransactionsListRoute,
   head: () => ({
-    meta: [{ title: "Transactions | Dashscan" }],
+    meta: [{ title: "Transactions | GoByteScan" }],
   }),
   loader: ({ context, deps }) => {
     const {

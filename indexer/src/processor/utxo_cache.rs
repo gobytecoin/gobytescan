@@ -13,7 +13,7 @@ use std::collections::HashMap;
 pub(super) struct UtxoCache {
     /// prev_tx_hash → prev_tx_id
     hash_to_id: HashMap<String, i32>,
-    /// (prev_tx_id, vout_idx) → (address_id, value in duffs)
+    /// (prev_tx_id, vout_idx) → (address_id, value in satoshis)
     by_id: HashMap<(i32, i32), (i32, i64)>,
     /// tx_id → unspent vouts remaining (drop entire tx when this hits 0)
     refcount: HashMap<i32, u32>,

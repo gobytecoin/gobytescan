@@ -25,9 +25,9 @@ const statusOrder: Record<string, number> = {
 };
 
 const statusDescriptions: Record<string, string> = {
-  active: "The rules are enforced by the connected Dash Core node.",
+  active: "The rules are enforced by the connected GoByte Core node.",
   defined:
-    "Defined in Dash Core, but activation has not started. EHF upgrades may be waiting for a masternode quorum signal.",
+    "Defined in GoByte Core, but activation has not started. EHF upgrades may be waiting for a masternode quorum signal.",
   started: "Miner signaling is in progress. Activation is not yet locked in.",
   locked_in: "Activation is locked in, but the rules are not yet active.",
   failed: "The deployment did not activate within its activation conditions.",
@@ -108,7 +108,7 @@ function UpgradeCard({
         <h4 className="text-2xl leading-[1.2] font-extrabold text-accent">
           <InfoPopover label={`About ${upgrade.id}`} trigger={upgrade.id}>
             {statusDescriptions[status] ??
-              "Not active according to the connected Dash Core node."}
+              "Not active according to the connected GoByte Core node."}
           </InfoPopover>
         </h4>
         <span
@@ -169,7 +169,7 @@ export function HomeNetworkUpgrades({ network }: { network: Network }) {
               label="About network upgrades"
               trigger="Network upgrades"
             >
-              Deployments reported by the connected Dash Core node, not a
+              Deployments reported by the connected GoByte Core node, not a
               complete release history. Defined upgrades appear before
               signaling, locked-in upgrades and activation history. This order
               does not predict activation dates. Activation is the height where
@@ -220,7 +220,7 @@ export function HomeNetworkUpgrades({ network }: { network: Network }) {
       ) : upgrades == null ? (
         <MissingApiData
           label="Unavailable"
-          description="This backend does not expose Dash Core deployments yet."
+          description="This backend does not expose GoByte Core deployments yet."
         />
       ) : upgrades.length === 0 ? (
         <p className="text-sm text-muted-foreground">

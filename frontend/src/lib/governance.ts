@@ -6,18 +6,21 @@ interface GovernanceParams {
   superblockInterval: number;
   votingDeadlineBlocksBeforeSb: number;
   blocksPerDay: number;
+  governanceMinQuorum: number;
 }
 
 const GOVERNANCE_PARAMS: Record<Network, GovernanceParams> = {
   mainnet: {
-    superblockInterval: 16616,
+    superblockInterval: 17280,
     votingDeadlineBlocksBeforeSb: 1662,
-    blocksPerDay: 553.87,
+    blocksPerDay: 576,
+    governanceMinQuorum: 10,
   },
   testnet: {
     superblockInterval: 24,
-    votingDeadlineBlocksBeforeSb: 2,
+    votingDeadlineBlocksBeforeSb: 24,
     blocksPerDay: 576,
+    governanceMinQuorum: 1,
   },
 };
 
@@ -52,8 +55,13 @@ export function getSuperblockProgress(
   return Math.min(1, Math.max(0, (currentHeight - prev) / superblockInterval));
 }
 
-export function getRequiredVotes(masternodeCount: number): number {
-  return Math.floor(masternodeCount / 10) + 1;
+export function getRequiredVotes(
+  masternodeCount: number,
+  network: Network = "mainnet",
+): number {
+  const { governanceMinQuorum } = GOVERNANCE_PARAMS[network];
+  if (masternodeCount <= 0) return governanceMinQuorum;
+  return Math.max(governanceMinQuorum, Math.floor(masternodeCount / 10));
 }
 
 export function getNextSuperblockHeight(

@@ -66,7 +66,7 @@ export function ProposalPayoutTimeline({
                   <Link
                     to="/transactions/$hash"
                     params={{ hash: payment.txid }}
-                    aria-label={`${label}, ${day}, superblock #${payment.height}, ${payment.amount} DASH. View payout transaction`}
+                    aria-label={`${label}, ${day}, superblock #${payment.height}, ${payment.amount} GBX. View payout transaction`}
                     className="relative flex flex-col items-center rounded px-1 text-xs tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span className="inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full bg-success/10 px-2 font-medium text-success">
@@ -102,7 +102,7 @@ export function ProposalPayoutTimeline({
                     timeZoneName: "short",
                   })}{" "}
                   · {formatNumber(payment.amount, { maximumFractionDigits: 8 })}{" "}
-                  DASH
+                  GBX
                 </TooltipContent>
               </Tooltip>
             ) : (

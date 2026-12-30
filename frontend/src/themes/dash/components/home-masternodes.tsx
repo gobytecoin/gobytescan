@@ -113,7 +113,9 @@ function MasternodesSection({ network }: { network: Network }) {
       className="relative isolate grid items-start gap-8 xl:grid-cols-[minmax(0,442px)_minmax(0,1fr)] xl:gap-x-16 xl:[--list-offset:128px] 2xl:[--list-offset:160px]"
     >
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">
-        <p className="text-xl font-medium text-muted-foreground">Dash Chain</p>
+        <p className="text-xl font-medium text-muted-foreground">
+          GoByte Chain
+        </p>
         <h2
           id={titleId}
           className="dash-heading-page mt-2 sm:dash-heading-hero"
@@ -121,7 +123,7 @@ function MasternodesSection({ network }: { network: Network }) {
           <span className="font-extrabold text-brand">Masternodes</span> Stats
         </h2>
         <p className="dash-body mt-3 text-muted-foreground">
-          Dash is powered by a network of masternodes that enable instant
+          GoByte is powered by a network of masternodes that enable instant
           transactions, governance, and CoinJoin. Explore their status and
           payouts.
         </p>
@@ -302,16 +304,16 @@ function MasternodesSection({ network }: { network: Network }) {
               <h3 className="text-base font-medium leading-4">
                 <InfoPopover
                   label="About masternode growth"
-                  trigger="Regular masternode history"
+                  trigger="Masternode history"
                 >
-                  Regular masternodes across all statuses, excluding Evo nodes.
-                  History uses Core snapshots, not registration dates. Only the
-                  available continuous history is plotted.
+                  Registered masternodes across all statuses. History uses Core
+                  snapshots, not registration dates. Only the available
+                  continuous history is plotted.
                 </InfoPopover>
               </h3>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <p className="whitespace-nowrap text-[32px] font-extrabold leading-[1.0813]">
-                  {number(distribution?.regular)}{" "}
+                  {number(distribution?.total)}{" "}
                   <span className="text-base font-medium">Nodes</span>
                 </p>
                 {growth != null ? (
@@ -336,7 +338,7 @@ function MasternodesSection({ network }: { network: Network }) {
             <ChainHistoryChart
               data={history.data}
               metric="masternodes"
-              label="Regular masternode snapshot history"
+              label="Masternode snapshot history"
               formatValue={(value) => `${metricNumber(value, 0)} nodes`}
               loading={history.isPending}
               error={history.isError}
@@ -350,18 +352,18 @@ function MasternodesSection({ network }: { network: Network }) {
           {[
             {
               label: "Masternode count",
-              count: distribution?.regular,
+              count: distribution?.total,
               change: percentageChange(
                 latestSnapshot?.masternodes,
                 previousSnapshot?.masternodes,
               ),
             },
             {
-              label: "Evonode count",
-              count: distribution?.evo,
+              label: "Enabled masternodes",
+              count: distribution?.enabled,
               change: percentageChange(
-                latestSnapshot?.evonodes,
-                previousSnapshot?.evonodes,
+                latestSnapshot?.masternodesEnabled,
+                previousSnapshot?.masternodesEnabled,
               ),
             },
           ].map((item) => (
@@ -394,7 +396,7 @@ function MasternodesSection({ network }: { network: Network }) {
                     Retry
                   </button>
                 ) : item.change != null ? (
-                  <Hint content="Comparison of the latest daily snapshot with the snapshot 365 days earlier; includes all statuses.">
+                  <Hint content="Comparison of the latest daily snapshot with the snapshot 365 days earlier.">
                     <span className="text-xs text-muted-foreground">
                       {item.change > 0 ? "+" : ""}
                       {metricNumber(item.change)}% · 365D

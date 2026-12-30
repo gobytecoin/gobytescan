@@ -1,9 +1,10 @@
 import knex, { Knex } from 'knex';
 import Redis from 'ioredis';
 import Intervals from './enums/Intervals'
-import {Network, Script, utils as sdkUtils} from 'dash-core-sdk';
+import {Script, utils as sdkUtils} from 'dash-core-sdk';
 import {NETWORK, PUBKEY_PUSH_OPCODES, UTXO_INFO_LIFE_TIME} from './constants';
 import {DashCoreRPC, UtxoInfoRPC} from "./dashcoreRPC";
+import {p2pkhAddress} from "./gobyte";
 import {Cache} from "./cache";
 
 export const getKnex = (): Knex => {
@@ -24,9 +25,9 @@ export const multisigAddresses = (scriptPubKey: string): string[] => {
 
   return parsedScriptChunks
     .filter((chunk) => PUBKEY_PUSH_OPCODES.includes(chunk.opcode) && chunk.data != null)
-    .map((chunk) => sdkUtils.publicKeyHashToAddress(
+    .map((chunk) => p2pkhAddress(
       sdkUtils.SHA256RIPEMD160(new Uint8Array(chunk.data as ArrayBuffer)),
-      NETWORK === 'mainnet' ? Network.Mainnet : Network.Testnet,
+      NETWORK,
     ));
 }
 

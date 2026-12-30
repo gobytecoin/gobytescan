@@ -5,4 +5,4 @@ import * as server from './src/server';
 
 server.start()
   .then((_server) => server.listen(_server))
-  .then(() => console.log('Dash Core Explorer API started'));
+  .then(() => console.log('GoByte Core Explorer API started'));

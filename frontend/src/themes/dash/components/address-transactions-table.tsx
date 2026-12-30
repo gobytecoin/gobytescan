@@ -114,8 +114,8 @@ function transactionColumns(
     {
       id: "amount",
       header: () => (
-        <InfoPopover label="Net change (DASH)" trigger="Net change (DASH)">
-          Outputs received minus inputs spent by this address, in DASH.
+        <InfoPopover label="Net change (GBX)" trigger="Net change (GBX)">
+          Outputs received minus inputs spent by this address, in GBX.
         </InfoPopover>
       ),
       cell: ({ row }) => {

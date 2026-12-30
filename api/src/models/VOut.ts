@@ -1,8 +1,8 @@
-// TODO: FIX dashcore-sdk
 import {Script} from 'dash-core-sdk';
 import {NETWORK, SCRIPT_TYPE_MULTISIG} from "../constants";
 import {VOutObject, VOutRow} from "../types/transaction";
 import {multisigAddresses} from "../utils";
+import {addressFromScript} from "../gobyte";
 
 export default class VOut {
   value?: string;
@@ -57,9 +57,7 @@ export default class VOut {
       const script = Script.fromHex(script_pub_key);
 
       if (resolvedAddress == null) {
-        // TODO: FIX dashcore-sdk
-        // @ts-ignore
-        resolvedAddress = script.getAddress(NETWORK)
+        resolvedAddress = addressFromScript(script_pub_key, NETWORK)
       }
 
       scriptPubKeyASM = script.ASMString()

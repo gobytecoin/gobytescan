@@ -116,14 +116,14 @@ export function comparisonValue(entry: ApiChainHistoryEntry, key: MetricKey) {
 export function comparisonUnit(key: MetricKey) {
   if (key === "hashRate") return "H/s";
   if (key === "transactionsPerSecond") return "TPS";
-  return duffs.has(key) || key === "creditPoolBalance" ? "DASH" : "";
+  return duffs.has(key) ? "GBX" : "";
 }
 
 export function formatComparison(key: MetricKey, value: number | null) {
   if (value === null) return "—";
   if (key === "hashRate") return value === 0 ? "0 H/s" : formatHashRate(value);
   if (key === "transactionsPerSecond") return `${formatNumber(value)} TPS`;
-  if (comparisonUnit(key) === "DASH")
-    return `${formatNumber(value, { maximumFractionDigits: 8 })} DASH`;
+  if (comparisonUnit(key) === "GBX")
+    return `${formatNumber(value, { maximumFractionDigits: 8 })} GBX`;
   return formatNumber(value, { maximumFractionDigits: 2 });
 }

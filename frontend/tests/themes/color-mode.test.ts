@@ -15,7 +15,7 @@ function createRoot() {
 }
 
 describe("Dash color mode", () => {
-  it("initializes Dash with the saved dark mode regardless of old theme cookies", () => {
+  it("initializes the theme with the saved dark mode regardless of old theme cookies", () => {
     const root = createRoot();
     runInNewContext(COLOR_MODE_INIT_SCRIPT, {
       document: { documentElement: root, cookie: "theme=neo; theme_dash_default=1" },
@@ -42,7 +42,7 @@ describe("Dash color mode", () => {
     vi.stubGlobal("window", window);
     setColorMode("dark");
     expect(root.classList.toggle).toHaveBeenCalledWith("dark", true);
-    expect(window.localStorage.setItem).toHaveBeenCalledWith("dashscan-color-mode", "dark");
+    expect(window.localStorage.setItem).toHaveBeenCalledWith("gobytescan-color-mode", "dark");
     expect(window.dispatchEvent).toHaveBeenCalledOnce();
     setColorMode("light");
     expect(root.style.colorScheme).toBe("light");

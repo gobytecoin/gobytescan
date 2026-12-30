@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/identicon";
-import { Hint } from "@/components/ui/tooltip";
 import type { ApiMasternode } from "@/lib/api/types";
-import { formatDateTime, getMnTypeLabel } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import type { Network } from "@/lib/store";
 import { metricNumber } from "@/themes/dash/lib/home-metrics";
 import { BlockAge } from "./block-age";
@@ -49,44 +48,6 @@ function AddressValue({ value }: { value: string }) {
   );
 }
 
-function KeyValue({
-  value,
-  wrap = false,
-  href,
-}: {
-  value?: string | null;
-  wrap?: boolean;
-  href?: string;
-}) {
-  if (!value) return "—";
-  return (
-    <div className="flex min-w-0 items-center gap-2">
-      {href ? (
-        <Hint content={value}>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`View validator ${value} in Platform Explorer (opens in a new tab)`}
-            className="min-w-0 flex-1 truncate font-mono text-xs text-accent hover:underline"
-          >
-            {value}
-          </a>
-        </Hint>
-      ) : (
-        <Hint content={value}>
-          <span
-            className={`min-w-0 flex-1 font-mono text-xs ${wrap ? "break-all" : "truncate"}`}
-          >
-            {value}
-          </span>
-        </Hint>
-      )}
-      <CopyButton value={value} />
-    </div>
-  );
-}
-
 function portLabel(port?: number | null) {
   return port != null && Number.isInteger(port) && port > 0 && port <= 65535
     ? port
@@ -100,14 +61,9 @@ export function MasternodeOverview({
   node: ApiMasternode;
   network: Network;
 }) {
-  const platformExplorer =
-    network === "testnet"
-      ? "https://testnet.platform-explorer.com"
-      : "https://platform-explorer.com";
   const collateral = /^([a-f\d]{64})[:-](\d+)$/i.exec(node.outpoint ?? "");
   const service = /^(\[[^\]]+\]|[^:]+):(\d+)$/.exec(node.address ?? "");
   const host = service?.[1] ?? node.address;
-  const evo = getMnTypeLabel(node.type) === "Evonode";
   const ownerVotes =
     Boolean(node.ownerAddress) && node.ownerAddress === node.votingAddress;
   const registered =
@@ -160,12 +116,6 @@ export function MasternodeOverview({
                   <span>
                     Core:{portLabel(service ? Number(service[2]) : null)}
                   </span>
-                  {evo && (
-                    <>
-                      <span>Platform:{portLabel(node.platformP2PPort)}</span>
-                      <span>HTTP:{portLabel(node.platformHTTPPort)}</span>
-                    </>
-                  )}
                 </div>
               </Field>
             </dl>
@@ -199,14 +149,6 @@ export function MasternodeOverview({
                 {metricNumber(node.posPenaltyScore, 0)}
               </span>
             </Field>
-            {evo && (
-              <Field label="Platform node ID">
-                <KeyValue
-                  value={node.platformNodeId}
-                  href={`${platformExplorer}/validator/${node.proTxHash.toLowerCase()}`}
-                />
-              </Field>
-            )}
           </dl>
         </Card>
       </div>

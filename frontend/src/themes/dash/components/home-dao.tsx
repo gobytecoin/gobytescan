@@ -66,7 +66,7 @@ export function HomeDao() {
         />
         <div className="order-1 min-w-0 xl:order-2">
           <p className="text-xl font-medium text-muted-foreground">
-            Dash Chain
+            GoByte Chain
           </p>
           <h2
             id={titleId}
@@ -75,7 +75,7 @@ export function HomeDao() {
             <span className="font-extrabold text-brand">DAO</span> Stats
           </h2>
           <p className="dash-body mt-3 text-muted-foreground">
-            Dash is governed by its community. Explore active proposals,
+            GoByte is governed by its community. Explore active proposals,
             treasury funding, and how masternodes vote to shape the
             network&apos;s future.
           </p>

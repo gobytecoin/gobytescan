@@ -1,6 +1,6 @@
 # Fixed project name, so container, network and volume names don't depend on
 # the checkout directory.
-name: dashscan
+name: gobytescan
 
 services:
   # Opt-in only: starts with `--profile local-db`. Production leaves this
@@ -10,35 +10,35 @@ services:
     profiles: ["local-db"]
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-dashscan}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dashscan}
-      POSTGRES_DB: ${POSTGRES_DB:-dashscan}
+      POSTGRES_USER: ${POSTGRES_USER:-gobytescan}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gobytescan}
+      POSTGRES_DB: ${POSTGRES_DB:-gobytescan}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dashscan} -d ${POSTGRES_DB:-dashscan}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gobytescan} -d ${POSTGRES_DB:-gobytescan}"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
 
-  # Opt-in only: starts with `--profile local-dashcore`. Production leaves this
+  # Opt-in only: starts with `--profile local-gobytecore`. Production leaves this
   # profile off and points CORE_RPC_HOST at an external node.
   #
   # The RPC port is deliberately not published to the host: -rpcallowip is open
   # so api/indexer can reach it, so it must stay on the compose network only.
-  # A full mainnet chain needs ~40GB+ in the dashd_data volume.
-  dashd:
-    image: dashpay/dashd:23.1.8
-    profiles: ["local-dashcore"]
+  # A full mainnet chain needs ~5GB in the gobyted_data volume.
+  gobyted:
+    image: ${GOBYTED_IMAGE:-d0wn3d/gobyted:0.16.2.3-rc3}
+    profiles: ["local-gobytecore"]
     restart: unless-stopped
     volumes:
-      - dashd_data:/home/dash
+      - gobyted_data:/home/gobyte
     ports:
       # P2P only, so the node can accept inbound peers.
-      - "${CORE_P2P_PORT:-9999}:${CORE_P2P_PORT:-9999}"
+      - "${CORE_P2P_PORT:-12455}:${CORE_P2P_PORT:-12455}"
     command:
-      - dashd
+      - gobyted
       - -printtoconsole
       - -chain=${CORE_CHAIN:-main}
       - -server=1
@@ -48,21 +48,21 @@ services:
       - -rpcport=${CORE_RPC_PORT:?CORE_RPC_PORT must be set}
       - -rpcuser=${CORE_RPC_USER:?CORE_RPC_USER must be set}
       - -rpcpassword=${CORE_RPC_PASSWORD:?CORE_RPC_PASSWORD must be set}
-      - -port=${CORE_P2P_PORT:-9999}
+      - -port=${CORE_P2P_PORT:-12455}
       # The indexer subscribes to all five of these on one endpoint.
-      - -zmqpubhashblock=tcp://0.0.0.0:${CORE_ZMQ_PORT:-29998}
-      - -zmqpubrawtx=tcp://0.0.0.0:${CORE_ZMQ_PORT:-29998}
-      - -zmqpubrawtxlock=tcp://0.0.0.0:${CORE_ZMQ_PORT:-29998}
-      - -zmqpubrawtxlocksig=tcp://0.0.0.0:${CORE_ZMQ_PORT:-29998}
-      - -zmqpubrawchainlocksig=tcp://0.0.0.0:${CORE_ZMQ_PORT:-29998}
+      - -zmqpubhashblock=tcp://0.0.0.0:${CORE_ZMQ_PORT:-28332}
+      - -zmqpubrawtx=tcp://0.0.0.0:${CORE_ZMQ_PORT:-28332}
+      - -zmqpubrawtxlock=tcp://0.0.0.0:${CORE_ZMQ_PORT:-28332}
+      - -zmqpubrawtxlocksig=tcp://0.0.0.0:${CORE_ZMQ_PORT:-28332}
+      - -zmqpubrawchainlocksig=tcp://0.0.0.0:${CORE_ZMQ_PORT:-28332}
     healthcheck:
       test:
         - CMD
-        - dash-cli
+        - gobyte-cli
         - -rpcconnect=127.0.0.1
-        - -rpcport=${CORE_RPC_PORT:-9998}
-        - -rpcuser=${CORE_RPC_USER:-dashmate}
-        - -rpcpassword=${CORE_RPC_PASSWORD:-dashmate}
+        - -rpcport=${CORE_RPC_PORT:-12454}
+        - -rpcuser=${CORE_RPC_USER:-gobyte}
+        - -rpcpassword=${CORE_RPC_PASSWORD:-gobyte}
         - getblockchaininfo
       interval: 15s
       timeout: 10s
@@ -91,7 +91,7 @@ services:
   # it to exit 0. Refinery records applied migrations in refinery_schema_history,
   # so re-running on every `up` is a no-op once the schema is current.
   migrate:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-pshenmic/dashscan}-indexer:${VERSION:-nightly}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-gobytecoin/gobytescan}-indexer:${VERSION:-nightly}
     # `build` is for local development; production pulls the tag above.
     build:
       context: ./indexer
@@ -116,7 +116,7 @@ services:
       CORE_P2P_PORT: ${CORE_P2P_PORT}
 
   indexer:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-pshenmic/dashscan}-indexer:${VERSION:-nightly}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-gobytecoin/gobytescan}-indexer:${VERSION:-nightly}
     build:
       context: ./indexer
     restart: unless-stopped
@@ -128,14 +128,14 @@ services:
       postgres:
         condition: service_healthy
         required: false
-      dashd:
+      gobyted:
         condition: service_healthy
         required: false
       redis:
         condition: service_healthy
         required: false
-    # Lets CORE_RPC_HOST=host.docker.internal reach a Dash Core node
-    # running on the host (e.g. dashmate).
+    # Lets CORE_RPC_HOST=host.docker.internal reach a GoByte Core node
+    # running on the host (e.g. gobyte).
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -150,9 +150,10 @@ services:
       CORE_P2P_HOST: ${CORE_P2P_HOST}
       CORE_P2P_PORT: ${CORE_P2P_PORT}
       START_HEIGHT: ${START_HEIGHT:-0}
+      CATCH_UP_BATCH_SIZE: ${CATCH_UP_BATCH_SIZE:-2000}
 
   api:
-    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-pshenmic/dashscan}-api:${VERSION:-nightly}
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_PREFIX:-gobytecoin/gobytescan}-api:${VERSION:-nightly}
     build:
       context: ./api
     restart: unless-stopped
@@ -163,7 +164,7 @@ services:
       postgres:
         condition: service_healthy
         required: false
-      dashd:
+      gobyted:
         condition: service_healthy
         required: false
       redis:
@@ -179,6 +180,7 @@ services:
       CORE_RPC_PORT: ${CORE_RPC_PORT}
       CORE_RPC_USER: ${CORE_RPC_USER}
       CORE_RPC_PASSWORD: ${CORE_RPC_PASSWORD}
+      NESTEX_API_URL: ${NESTEX_API_URL:-https://api.nestex.one}
     # No `ports:` here on purpose — a fixed host port cannot be published by
     # more than one replica. haproxy fronts these and publishes API_PORT.
     expose:
@@ -215,18 +217,18 @@ services:
   # when the frontend is served from somewhere else (CDN, static host, separate
   # deploy) and this stack only provides the API.
   # NOTE: unlike api/indexer, CI does not publish a frontend image, so this is
-  # built locally rather than pulled by tag. DASHSCAN_API_URL is baked into the
+  # built locally rather than pulled by tag. GOBYTESCAN_API_URL is baked into the
   # bundle at build time, so a published image would also have to be rebuilt per
   # environment rather than pulled by version.
   frontend:
     profiles: ["local-frontend"]
-    image: dashscan-frontend:${VERSION:-local}
+    image: gobytescan-frontend:${VERSION:-local}
     build:
       context: ./frontend
       # Baked into the bundle at build time — changing these needs a rebuild,
       # not just a restart.
       args:
-        DASHSCAN_API_URL: ${DASHSCAN_API_URL}
+        GOBYTESCAN_API_URL: ${GOBYTESCAN_API_URL}
         NETWORK: ${NETWORK:-mainnet}
     restart: unless-stopped
     depends_on:
@@ -237,7 +239,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
-  dashd_data:
+  gobyted_data:
 
 # Inlined so this file is self-contained — nothing to copy to the deploy host.
 configs:

@@ -97,7 +97,7 @@ export function BalanceDistribution({
           <strong className="text-accent">
             {metricNumber(distribution.topTen)}%
           </strong>{" "}
-          of all unspent DASH.
+          of all unspent GBX.
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {segments.map((segment, index) => (

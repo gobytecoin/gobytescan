@@ -63,12 +63,11 @@ describe("network comparison", () => {
     expect(zoomRange(0, DAY_MS, 0, DAY_MS / 4)).toBeUndefined();
   });
 
-  it("distinguishes DASH, duffs, missing snapshots and zero", () => {
+  it("distinguishes GBX, duffs, missing snapshots and zero", () => {
     const entry = {
-      data: { hashRate: "3000000000000000", fees: 100000000, utxoAmount: 0, peers: null, creditPoolBalance: 350 },
+      data: { hashRate: "3000000000000000", fees: 100000000, utxoAmount: 0, peers: null },
     } as ApiChainHistoryEntry;
     expect(comparisonValue(entry, "fees")).toBe(1);
-    expect(comparisonValue(entry, "creditPoolBalance")).toBe(350);
     expect(comparisonValue(entry, "peers")).toBeNull();
     expect(comparisonValue(entry, "utxoAmount")).toBe(0);
     expect(comparisonValue(entry, "hashRate")).toBe(3000000000000000);

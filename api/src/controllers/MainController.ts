@@ -102,7 +102,7 @@ export default class MainController {
   getTotalSupply = async (_: FastifyRequest, response: FastifyReply): Promise<void> => {
     const {total_amount} = await getUtxoInfo(this.dashcoreRPC, this.cache);
 
-    // all other endpoints returns value in duffs, while total_amount in DASH's
+    // all other endpoints return value in satoshis, while total_amount is in GBX
     return response.send({totalSupply: BigInt(Math.round(total_amount * 1e8)).toString()});
   };
 }

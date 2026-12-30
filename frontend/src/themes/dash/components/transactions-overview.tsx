@@ -183,7 +183,7 @@ export function TransactionsOverview({ network }: { network: Network }) {
                     {metric.description}
                     {metric.exact !== "—" && (
                       <p className="mt-2 font-medium tabular-nums">
-                        {metric.exact} DASH
+                        {metric.exact} GBX
                       </p>
                     )}
                   </InfoPopover>
@@ -196,7 +196,7 @@ export function TransactionsOverview({ network }: { network: Network }) {
                       {metric.value}{" "}
                       {metric.value !== "—" && (
                         <span className="text-xs font-medium text-muted-foreground">
-                          DASH
+                          GBX
                         </span>
                       )}
                     </span>

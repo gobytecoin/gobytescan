@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { addressPatterns } from "@/lib/address-pattern";
 import type { Network } from "@/lib/store";
 
 export type SearchKind = "block" | "transaction" | "masternode" | "address";
@@ -9,11 +10,7 @@ export type SearchEntry = {
   network: Network;
 };
 
-const storageKey = "dashscan:recent-searches:v1";
-const addressPatterns = {
-  mainnet: /^[X7][1-9A-HJ-NP-Za-km-z]{25,33}$/,
-  testnet: /^[y8][1-9A-HJ-NP-Za-km-z]{25,33}$/,
-};
+const storageKey = "gobytescan:recent-searches:v1";
 const hashPattern = /^[0-9a-fA-F]{64}$/;
 const paths = {
   block: "blocks",
@@ -42,9 +39,9 @@ export function searchHint(query: string, network: Network): string | null {
   }
   if (/^[0-9a-fA-F]{1,63}$/.test(query))
     return "Enter the complete 64-character hash.";
-  if (/^[X7y8][1-9A-HJ-NP-Za-km-z]{0,24}$/.test(query))
-    return "Enter the complete Dash address.";
-  return "Use a Dash address, a 64-character hash or a numeric block height.";
+  if (/^[G5n9][1-9A-HJ-NP-Za-km-z]{0,24}$/.test(query))
+    return "Enter the complete GoByte address.";
+  return "Use a GoByte address, a 64-character hash or a numeric block height.";
 }
 
 type History = { enabled: boolean; entries: SearchEntry[] };

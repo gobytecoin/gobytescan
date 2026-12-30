@@ -33,7 +33,7 @@ jobs:
       run:
         working-directory: frontend
     env:
-      DASHSCAN_API_URL: https://testnet.dashscan.pshenmic.dev
+      GOBYTESCAN_API_URL: http://localhost:3005
       NETWORK: testnet
     steps:
       - name: Checkout repository
@@ -96,9 +96,12 @@ jobs:
 #      - name: Check lint rules
 #        run: cd api && yarn lint
 
-#      - name: Run unit tests
-#        run: cd api && yarn test:unit
-#
+      - name: Check types
+        run: cd api && yarn tsc --noEmit
+
+      - name: Run unit tests
+        run: cd api && yarn test
+
 #      - name: Migrate DB
 #        run: cd api && POSTGRES_HOST=127.0.0.1 POSTGRES_DB=postgres POSTGRES_USER=postgres POSTGRES_PASS=postgres POSTGRES_DB=postgres yarn db:migrate
 #
@@ -127,6 +130,17 @@ jobs:
           file: ./api/Dockerfile
           push: false
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-api:pr-${{ github.event.pull_request.number }}
+
+  test_indexer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: cd indexer && cargo test --locked
 
   build_indexer:
 #    needs: pull_request_lint

@@ -105,26 +105,10 @@ function proposalColumns(
 ): ColumnDef<ListedProposal>[] {
   const voteColumns: ColumnDef<ListedProposal>[] = (
     [
-      [
-        "absoluteYesCount",
-        "Net yes",
-        "Weighted yes votes minus weighted no votes.",
-      ],
-      [
-        "yesCount",
-        "Yes",
-        "Weighted votes for funding: masternode 1, evonode 4.",
-      ],
-      [
-        "noCount",
-        "No",
-        "Weighted votes against funding: masternode 1, evonode 4.",
-      ],
-      [
-        "abstainCount",
-        "Abstain",
-        "Weighted abstentions. They do not affect net yes.",
-      ],
+      ["absoluteYesCount", "Net yes", "Yes votes minus no votes."],
+      ["yesCount", "Yes", "Votes for funding."],
+      ["noCount", "No", "Votes against funding."],
+      ["abstainCount", "Abstain", "Abstentions. They do not affect net yes."],
     ] as const
   ).map(([key, label, hint]) => ({
     id: key,
@@ -242,13 +226,13 @@ function proposalColumns(
         <SortHeader
           column={column}
           label="Requested"
-          hint="DASH requested per budget cycle."
+          hint="GBX requested per budget cycle."
         />
       ),
       cell: ({ row }) =>
         row.original.paymentAmount == null
           ? "—"
-          : `${number(row.original.paymentAmount)} DASH`,
+          : `${number(row.original.paymentAmount)} GBX`,
     },
     ...voteColumns,
     {

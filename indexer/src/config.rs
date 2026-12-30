@@ -1,3 +1,4 @@
+use std::net::{SocketAddr, ToSocketAddrs};
 use dashcore::Network;
 use std::env;
 
@@ -11,7 +12,7 @@ pub struct Config {
     pub p2p_port: u16,
     pub network: Network,
     pub start_height: i64,
-    pub zmq_url: String,
+    pub zmq_url: Option<String>,
     pub database_url: String,
     pub redis_url: String,
     pub poll_interval_secs: u64,
@@ -29,14 +30,49 @@ pub struct Config {
 
 pub fn superblock_interval(network: Network) -> i64 {
     match network {
-        Network::Mainnet => 16616,
+        Network::Mainnet => 17280,
         Network::Testnet => 24,
         Network::Devnet => 24,
-        Network::Regtest => 20,
+        Network::Regtest => 10,
     }
 }
 
+/// `nSuperblockStartBlock`: no superblock exists below this height.
+pub fn superblock_start_height(network: Network) -> i64 {
+    match network {
+        Network::Mainnet => 162592,
+        Network::Testnet | Network::Devnet => 4200,
+        Network::Regtest => 1500,
+    }
+}
+
+/// `DIP0008Height`: ChainLocks can't cover blocks below this height.
+pub fn chainlock_activation_height(network: Network) -> i64 {
+    match network {
+        Network::Mainnet => 798336,
+        Network::Testnet => 700,
+        Network::Devnet => 2,
+        Network::Regtest => 432,
+    }
+}
+
+fn resolve(host: &str, port: u16) -> std::io::Result<SocketAddr> {
+    let addrs: Vec<SocketAddr> = (host, port).to_socket_addrs()?.collect();
+    addrs
+        .iter()
+        .find(|addr| addr.is_ipv4())
+        .or(addrs.first())
+        .copied()
+        .ok_or_else(|| std::io::Error::other(format!("{host} has no address")))
+}
+
 impl Config {
+    /// Address of the node's P2P port. `CORE_P2P_HOST` may be a name, such as
+    /// a Docker Compose service; IPv4 is preferred if it has both.
+    pub fn p2p_addr(&self) -> std::io::Result<SocketAddr> {
+        resolve(&self.p2p_host, self.p2p_port)
+    }
+
     pub fn from_env() -> Self {
         Self {
             rpc_host: env::var("CORE_RPC_HOST").expect("CORE_RPC_HOST must be set"),
@@ -52,7 +88,7 @@ impl Config {
                 .unwrap_or_else(|_| "mainnet".to_string())
                 .parse()
                 .expect("Invalid network value"),
-            zmq_url: env::var("CORE_ZMQ_URL").expect("CORE_ZMQ_URL must be set (tcp://....)"),
+            zmq_url: env::var("CORE_ZMQ_URL").ok().filter(|s| !s.is_empty()),
             database_url: env::var("DATABASE_URL").expect("DATABASE_URL must be set"),
             redis_url: env::var("REDIS_URL").expect("REDIS_URL must be set (redis://...)"),
             start_height: env::var("START_HEIGHT")
@@ -71,8 +107,9 @@ impl Config {
                 .unwrap_or_else(|_| "300".to_string())
                 .parse()
                 .expect("ANALYZE_INTERVAL_SECS must be a number"),
+            // GoByte blocks are small, so committing dominates in smaller batches.
             catch_up_batch_size: env::var("CATCH_UP_BATCH_SIZE")
-                .unwrap_or_else(|_| "128".to_string())
+                .unwrap_or_else(|_| "2000".to_string())
                 .parse()
                 .expect("CATCH_UP_BATCH_SIZE must be a number"),
             p2p_batch_size: env::var("P2P_BATCH_SIZE")
@@ -141,5 +178,18 @@ impl Config {
             }
         }
         cfg
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_names_and_addresses() {
+        assert_eq!(resolve("172.19.0.2", 12455).unwrap().to_string(), "172.19.0.2:12455");
+        assert_eq!(resolve("::1", 12455).unwrap().to_string(), "[::1]:12455");
+        assert!(resolve("localhost", 12455).unwrap().ip().is_loopback());
+        assert!(resolve("", 12455).is_err());
     }
 }

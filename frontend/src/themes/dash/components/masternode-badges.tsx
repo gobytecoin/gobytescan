@@ -6,7 +6,7 @@ export function MasternodeTypeBadge({ type }: { type: string }) {
   return (
     <Badge
       variant="outline"
-      className={`h-6 px-2 py-0 ${label === "Evonode" ? "border-brand/20 bg-action-subtle text-accent" : "border-border bg-foreground/4 text-muted-foreground"}`}
+      className={`h-6 px-2 py-0 border-border bg-foreground/4 text-muted-foreground`}
     >
       {label}
     </Badge>

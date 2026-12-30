@@ -3,7 +3,7 @@ import metricsPlugin from 'fastify-metrics';
 import {DashCoreRPC} from "./dashcoreRPC";
 import { Knex } from 'knex';
 import Redis from 'ioredis';
-import { getKnex, getRedis } from './utils';
+import { getKnex, getRedis, getUtxoInfo } from './utils';
 import cors from '@fastify/cors';
 import compress from '@fastify/compress';
 import sse from '@fastify/sse';
@@ -34,7 +34,7 @@ import {UTXO_INFO_LIFE_TIME} from "./constants";
 
 function errorHandler(err: FastifyError, req: FastifyRequest, reply: FastifyReply): void {
   if (err instanceof ServiceNotAvailableError) {
-    reply.status(503).send({ error: 'Dashcore backend is not available' });
+    reply.status(503).send({ error: 'GoByte Core backend is not available' });
     return;
   }
 
@@ -105,7 +105,10 @@ export const start = async (): Promise<FastifyInstance> => {
   const cache = new Cache(redis)
 
   const geoIPService = new GeoIPService();
-  const marketService = new MarketService(cache);
+  const marketService = new MarketService(
+    cache,
+    async () => (await getUtxoInfo(dashcoreRPC, cache)).total_amount,
+  );
 
   const preCacheUtxoInfo = await dashcoreRPC.getUtxoInfo()
 
@@ -157,7 +160,7 @@ export const listen = async (server: FastifyInstance): Promise<void> => {
     host: '0.0.0.0',
     port: Number(process.env.PORT ?? 3005),
     listenTextResolver: (address: string) => {
-      const msg = `Dash Core Explorer API listening on ${address}`;
+      const msg = `GoByte Core Explorer API listening on ${address}`;
       console.log(msg);
       return msg;
     },

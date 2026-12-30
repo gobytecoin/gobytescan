@@ -28,14 +28,14 @@ const columns: ColumnDef<ApiTransaction>[] = [
     accessorKey: "amount",
     header: () => (
       <ColumnLabel
-        label="Output (DASH)"
-        description="Sum of all outputs, including change, in DASH."
+        label="Output (GBX)"
+        description="Sum of all outputs, including change, in GBX."
       />
     ),
     cell: ({ row }) => (
       <FormattedAmount
         emphasized
-        value={transactionAmount(row.original.amount).replace(/ DASH$/, "")}
+        value={transactionAmount(row.original.amount).replace(/ GBX$/, "")}
       />
     ),
   },

@@ -1,4 +1,5 @@
 import type { ApiMasternode } from "@/lib/api/types";
+import { getMnStatusBucket } from "@/lib/format";
 
 const countryNames = new Intl.DisplayNames("en", {
   type: "region",
@@ -58,13 +59,10 @@ export function masternodeDistribution(nodes: ApiMasternode[] | undefined) {
     string,
     { lat: number; lng: number; count: number }
   >();
-  let regular = 0;
-  let evo = 0;
+  let enabled = 0;
   let located = 0;
   for (const node of nodes) {
-    const type = node.type.toLowerCase();
-    if (type === "regular") regular += 1;
-    if (["evo", "evolution", "highperformance"].includes(type)) evo += 1;
+    if (getMnStatusBucket(node.status) === "enabled") enabled += 1;
     const coordinates = masternodeLocation(node);
     if (!coordinates) continue;
     const { lat, lng } = coordinates;
@@ -76,8 +74,7 @@ export function masternodeDistribution(nodes: ApiMasternode[] | undefined) {
   }
   return {
     total: nodes.length,
-    regular,
-    evo,
+    enabled,
     located,
     locations: [...locations.values()],
   };

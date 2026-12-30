@@ -121,7 +121,7 @@ export function HomeBlocks() {
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:grid-cols-[minmax(0,1fr)_minmax(736px,1.7fr)] xl:gap-16">
         <div>
           <p className="text-xl font-medium text-muted-foreground">
-            Dash Chain
+            GoByte Chain
           </p>
           <h2
             id={titleId}
@@ -130,8 +130,8 @@ export function HomeBlocks() {
             <span className="font-extrabold text-brand">Blocks</span> Stats
           </h2>
           <p className="dash-body mt-3 text-muted-foreground">
-            Dash targets an average block interval of about 2.6 minutes —
-            explore each block to see more statistics.
+            GoByte targets a block every 2.5 minutes — explore each block to see
+            more statistics.
           </p>
           <Link
             to="/blocks"
@@ -186,7 +186,7 @@ export function HomeBlocks() {
                         type="button"
                         className="rounded text-accent focus-visible:outline-2 focus-visible:outline-ring"
                       >
-                        {subsidy} DASH
+                        {subsidy} GBX
                       </button>
                     </TooltipTrigger>
                     <TooltipContent>

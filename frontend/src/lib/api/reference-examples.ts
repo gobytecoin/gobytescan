@@ -1,6 +1,5 @@
 import type { Network } from "@/lib/store";
 import mainnet from "./examples/mainnet.json";
-import testnet from "./examples/testnet.json";
 
 type Sample = {
   target: string;
@@ -10,13 +9,13 @@ type Sample = {
   illustrative?: boolean;
   event?: string;
 };
-const samples: Record<Network, Record<string, Sample>> = { mainnet, testnet };
+// Recorded on mainnet; testnet has no examples of its own.
+const samples: Record<string, Sample> = mainnet;
 
 export function exampleFor(
   network: Network,
   path: string,
 ): Sample & { network: Network } {
-  const examples = samples[network];
   if (path === "/transaction/broadcast") {
     return {
       network,
@@ -30,7 +29,7 @@ export function exampleFor(
     return {
       network,
       illustrative: true,
-      target: `${examples["/governance/proposal/:hash"].target}/vote`,
+      target: `${samples["/governance/proposal/:hash"].target}/vote`,
       body: {
         collateralTxId: "<collateral transaction ID>",
         collateralIndex: 0,
@@ -42,7 +41,7 @@ export function exampleFor(
     };
   }
   if (path === "/events/isdLock/:hash") {
-    const txid = examples["/transaction/:hash"].target.slice(
+    const txid = samples["/transaction/:hash"].target.slice(
       "/transaction/".length,
     );
     return {
@@ -53,18 +52,7 @@ export function exampleFor(
       response: { txid, instantLock: "<raw ISLOCK hex>" },
     };
   }
-  const source =
-    network === "mainnet" &&
-    [
-      "/supply",
-      "/addresses/rich-list",
-      "/addresses/payouts",
-      "/address/:address/payouts",
-    ].includes(path) &&
-    !samples.mainnet[path]
-      ? "testnet"
-      : network;
-  const sample = samples[source][path];
+  const sample = samples[path];
   if (!sample) throw new Error(`Missing API example: ${path}`);
-  return { ...sample, network: source };
+  return { ...sample, network: "mainnet" };
 }

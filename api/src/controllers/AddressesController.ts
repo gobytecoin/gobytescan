@@ -179,8 +179,8 @@ export default class AddressesController {
     // use limit-1 for "other" addresses
     const balances = await this.addressesDAO.getBalancesInfo(page, limit-1, order);
 
-    // rpc returns supply in dash, but in db we store in duffs.
-    // divide duffs balance by 10^8 to get balance in dash
+    // rpc returns supply in GBX, but in db we store satoshis.
+    // divide satoshi balance by 10^8 to get balance in GBX
     balances.resultSet = balances.resultSet.map(balance => {
       const concentration = ((Number(balance.balance) / 1e8) / totalSupply * 100)
       return AddressBalance.fromObject({

@@ -1,13 +1,14 @@
 {
-  "name": "dashscan-api",
+  "name": "gobytescan-api",
   "version": "0.4.11",
   "main": "index.js",
-  "repository": "https://github.com/owl352/dash-core-explorer",
+  "repository": "https://github.com/gobytecoin/gobytescan",
   "author": "owl352",
   "license": "MIT",
   "scripts": {
     "start": "ts-node index.ts",
     "build": "tsc",
+    "test": "NETWORK=mainnet node -r ts-node/register --test test/*.test.ts",
     "geoip": "node scripts/download-geoip.mjs"
   },
   "dependencies": {

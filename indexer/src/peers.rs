@@ -25,7 +25,7 @@ pub struct StoredPeer {
     pub version: Option<u32>,
     /// Service bits the peer advertised (only when `available`).
     pub services: Option<u64>,
-    /// User agent / subversion string, e.g. `/Dash Core:22.0.0/` (only when `available`).
+    /// User agent / subversion string, e.g. `/GoByte Core:0.16.2.3/` (only when `available`).
     pub user_agent: Option<String>,
     /// The peer's reported block height at probe time (only when `available`).
     pub start_height: Option<i32>,

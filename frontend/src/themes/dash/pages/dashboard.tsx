@@ -2,7 +2,7 @@ import { useHydrated, useNavigate, useSearch } from "@tanstack/react-router";
 import { useStore } from "@tanstack/react-store";
 import { lazy, Suspense } from "react";
 import { useClockValue } from "@/components/render-clock";
-import { DASH_LAUNCH_DAY } from "@/lib/dashboard";
+import { LAUNCH_DAY } from "@/lib/dashboard";
 import { appStore } from "@/lib/store";
 import { DAY_MS, utcDayStart } from "@/lib/time";
 import { PageHeading } from "@/themes/dash/components/page-heading";
@@ -19,7 +19,7 @@ export default function DashboardPage() {
   const hour = useClockValue((now) => Math.floor(now / 3600000) * 3600000);
   const end = search.end ?? (days === 1 ? hour : today);
   const all = search.range === "all";
-  const start = all ? DASH_LAUNCH_DAY : end - days * DAY_MS;
+  const start = all ? LAUNCH_DAY : end - days * DAY_MS;
   const windowed =
     search.from != null &&
     search.to != null &&

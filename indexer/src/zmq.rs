@@ -18,7 +18,7 @@ async fn recv(socket: &mut SubSocket, topic: &str) -> Result<ZmqMessage, String>
         .map_err(|e| format!("ZMQ {topic} recv failed: {e}"))
 }
 
-/// Listens to Dash Core ZMQ `hashblock` notifications and sends block hashes
+/// Listens to GoByte Core ZMQ `hashblock` notifications and sends block hashes
 /// to the provided channel.
 pub async fn zmq_listener(zmq_url: String, tx: mpsc::Sender<String>) {
     loop {
@@ -70,7 +70,7 @@ async fn run_zmq_subscriber(
     }
 }
 
-/// Listens to Dash Core ZMQ `rawtx` notifications.
+/// Listens to GoByte Core ZMQ `rawtx` notifications.
 /// Subscribing to "rawtx" prefix-matches `rawtx`, `rawtxlock`, and `rawtxlocksig`.
 /// - `rawtx` → raw transaction bytes → sent to `rawtx_tx` for pending indexing
 /// - `rawtxlock` → raw tx bytes of IS-locked tx → decoded for txid, buffered
@@ -163,7 +163,7 @@ async fn run_zmq_rawtx_subscriber(
     }
 }
 
-/// Listens to Dash Core ZMQ `rawchainlocksig` notifications.
+/// Listens to GoByte Core ZMQ `rawchainlocksig` notifications.
 /// Payload is raw block bytes + CLSIG (132 bytes) concatenated.
 /// Sends the locked block height to the provided channel.
 pub async fn zmq_rawchainlock_listener(zmq_url: String, tx: mpsc::Sender<i32>) {

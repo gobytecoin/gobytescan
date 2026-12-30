@@ -1,7 +1,8 @@
 import type { ApiChainHistoryEntry } from "@/lib/api/types";
 import { DAY_MS, utcDayStart } from "@/lib/time";
 
-export const DASH_LAUNCH_DAY = Date.UTC(2014, 0, 18);
+/** The genesis block is from 2017-11-16. */
+export const LAUNCH_DAY = Date.UTC(2017, 10, 16);
 
 export const metricNames = {
   hashRate: "Hashrate",
@@ -11,9 +12,6 @@ export const metricNames = {
   fees: "Total fees",
   masternodes: "Registered masternodes",
   masternodesEnabled: "Enabled masternodes",
-  evonodes: "Registered Evonodes",
-  evonodesEnabled: "Enabled Evonodes",
-  creditPoolBalance: "Platform credit pool",
   coinjoinAmount: "CoinJoin volume",
   peers: "Reachable peers",
   utxoCount: "Unspent outputs",
@@ -26,7 +24,6 @@ export const comparisons = {
   mining: ["hashRate", "difficulty"],
   activity: ["transactionsPerSecond", "feesPerBlock"],
   masternodes: ["masternodes", "masternodesEnabled"],
-  platform: ["evonodes", "creditPoolBalance"],
   privacy: ["coinjoinAmount", "transactionsPerSecond"],
   utxo: ["utxoCount", "utxoAmount"],
 } as const satisfies Record<string, Pair>;
@@ -57,7 +54,7 @@ export function statisticsSearch(raw: Record<string, unknown>): {
   const validWindow =
     Number.isSafeInteger(from) &&
     Number.isSafeInteger(to) &&
-    from >= DASH_LAUNCH_DAY &&
+    from >= LAUNCH_DAY &&
     to <= Date.now() &&
     to - from >= DAY_MS / 24;
   const mode = {

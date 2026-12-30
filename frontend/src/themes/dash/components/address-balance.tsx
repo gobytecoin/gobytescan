@@ -33,7 +33,7 @@ export function AddressBalance({
   balance?: string | null;
   usdPrice: number | null;
 }) {
-  const value = transactionAmount(balance).replace(/ DASH$/, "");
+  const value = transactionAmount(balance).replace(/ GBX$/, "");
   const amount = <FormattedAmount emphasized value={value} />;
   if (value === "—" || usdPrice == null) return amount;
   const usd = (Number(balance) / 100_000_000) * usdPrice;
@@ -49,7 +49,7 @@ export function AddressBalance({
         </button>
       </TooltipTrigger>
       <TooltipContent>
-        ≈ {formatCompactUsd(usd)} at the mainnet DASH rate
+        ≈ {formatCompactUsd(usd)} at the mainnet GBX rate
       </TooltipContent>
     </Tooltip>
   );

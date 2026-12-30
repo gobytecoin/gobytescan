@@ -6,7 +6,6 @@ import {
   Cpu,
   Database,
   Info,
-  Layers,
   Maximize2,
   Minus,
   Plus,
@@ -45,7 +44,6 @@ const presetIcons = {
   mining: Cpu,
   activity: Activity,
   masternodes: Boxes,
-  platform: Layers,
   privacy: Shuffle,
   utxo: Database,
 };

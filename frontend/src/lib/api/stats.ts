@@ -4,7 +4,6 @@ import type { Network } from "@/lib/store";
 import { apiFetch, getBaseUrl } from "./client";
 import type {
   ApiAddressHistoryEntry,
-  ApiAssetStats,
   ApiBlockTransactionsStatsEntry,
   ApiChainHistoryEntry,
   ApiTransactionsBreakdown,
@@ -195,23 +194,5 @@ export function addressHistoryQueryOptions(params: FetchStatsInput) {
         signal,
       ),
     staleTime: 300_000,
-  });
-}
-
-export function assetStatsQueryOptions(params: FetchStatsInput) {
-  return queryOptions({
-    queryKey: [
-      "assetStats",
-      params.network,
-      params.timestampStart,
-      params.timestampEnd,
-    ],
-    queryFn: ({ signal }) =>
-      getOptionalStats<ApiAssetStats>(
-        "/transactions/assetlocks/stats",
-        params,
-        signal,
-      ),
-    staleTime: 60_000,
   });
 }

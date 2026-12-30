@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 use chrono::{DateTime, NaiveDate, NaiveDateTime, Timelike, Utc};
-use dashcore::address::{Address, Payload};
 use dashcore::blockdata::transaction::special_transaction::provider_registration::ProviderRegistrationPayload;
 use dashcore::consensus::encode::deserialize_partial;
 use dashcore::consensus::Decodable;
+use dashcore::hashes::Hash;
 use dashcore::Network;
 use deadpool_postgres::Client;
 use futures::stream::{self, StreamExt};
@@ -11,14 +11,13 @@ use serde_json::Value;
 use tracing::{error, info};
 
 /// Max concurrent `getrawtransaction` calls during the RPC fallback path.
-/// Local Dash Core handles dozens of parallel JSON-RPC requests fine; this
-/// just bounds memory and avoids pathological fan-out when a batch spends
-/// hundreds of pre-indexed outputs.
-const RPC_FALLBACK_CONCURRENCY: usize = 32;
+/// Half of GoByte Core's default -rpcworkqueue=16, which the API shares.
+const RPC_FALLBACK_CONCURRENCY: usize = 8;
 
-use crate::config::Config;
+use crate::config::{Config, superblock_start_height};
 use crate::db::{BATCH_SIZE, ChainStatsHour, MasternodeShare};
 use crate::errors::block_index_error::BlockIndexError;
+use crate::gobyte;
 use crate::p2p_converter;
 use crate::rpc::{Block, Transaction};
 use crate::utils::transaction::{to_sat, TransactionUtils};
@@ -48,7 +47,8 @@ impl BlockProcessor {
             BlockIndexError::UnexpectedError("Invalid block timestamp".to_string())
         })?;
 
-        let is_superblock = (block.height % self.superblock_interval) == 0;
+        let is_superblock = block.height >= superblock_start_height(self.network)
+            && block.height % self.superblock_interval == 0;
 
         let (miner_id, miner_name) = block
             .tx
@@ -677,11 +677,7 @@ impl BlockProcessor {
                     .iter()
                     .map(|&(h, v)| input_amounts.get(&(h.clone(), v)).copied())
                     .sum();
-                // AssetUnlocks spend no inputs; their fee is in the payload.
-                if let Some(fee) = tx.asset_unlock_fee() {
-                    bucket.fees += fee;
-                    bucket.fee_tx_count += 1;
-                } else if let (false, Some(spent)) = (inputs.is_empty(), spent) {
+                if let (false, Some(spent)) = (inputs.is_empty(), spent) {
                     let created: i64 = tx.vout.iter().map(|vout| to_sat(vout.value)).sum();
                     bucket.fees += spent - created;
                     bucket.fee_tx_count += 1;
@@ -987,15 +983,13 @@ fn parse_masternode_shares(tx: &Transaction, network: Network) -> Vec<Masternode
 
             MasternodeShare {
                 pro_tx_hash: tx.txid.clone(),
-                owner_address: Address::new(network, Payload::PubkeyHash(share.owner_key_hash))
-                    .to_string(),
+                owner_address: gobyte::address_from_pubkey_hash(
+                    &share.owner_key_hash.to_byte_array(),
+                    network,
+                ),
                 amount_duffs: share.amount,
-                refund_address: Address::from_script(&share.script_refund, network)
-                    .ok()
-                    .map(|address| address.to_string()),
-                reward_address: Address::from_script(reward_script, network)
-                    .ok()
-                    .map(|address| address.to_string()),
+                refund_address: gobyte::address_from_script(&share.script_refund, network),
+                reward_address: gobyte::address_from_script(reward_script, network),
             }
         })
         .collect()

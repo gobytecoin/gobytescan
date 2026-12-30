@@ -5,7 +5,7 @@ pub struct RpcError {
 }
 impl std::fmt::Display for RpcError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Dash RPC error: code {}, message: {}", self.code, &self.message)
+        write!(f, "GoByte RPC error: code {}, message: {}", self.code, &self.message)
     }
 }
 

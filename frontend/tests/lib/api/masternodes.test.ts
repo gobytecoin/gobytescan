@@ -75,7 +75,7 @@ describe("all masternodes queries", () => {
     ]);
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock.mock.calls[0]?.[0].toString()).toBe(
-      "https://testnet.dashscan.pshenmic.dev/masternodes?order=desc",
+      "http://localhost:3005/masternodes?order=desc",
     );
   });
 });

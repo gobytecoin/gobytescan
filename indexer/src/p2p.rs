@@ -12,6 +12,8 @@ use dashcore::secp256k1::rand::Rng;
 use dashcore::secp256k1::rand;
 use tracing::{debug, info};
 
+use crate::gobyte;
+
 pub struct P2PClient {
     address: SocketAddr,
     network: Network,
@@ -41,7 +43,7 @@ pub struct PeerInfo {
 }
 
 impl P2PClient {
-    /// Connect to a Dash peer and perform the version/verack handshake, using
+    /// Connect to a GoByte peer and perform the version/verack handshake, using
     /// the default timeouts (suited to block streaming).
     pub fn connect(address: SocketAddr, network: Network) -> Result<Self, P2PError> {
         Self::connect_with(
@@ -99,24 +101,32 @@ impl P2PClient {
     /// Ask this peer for the addresses it knows about (`getaddr`).
     ///
     /// Uses the v1 `getaddr`/`addr` exchange (universally supported, unlike
-    /// BIP155 `sendaddrv2` which Dash Core's protocol may not recognize and can
+    /// BIP155 `sendaddrv2` which GoByte Core's protocol may not recognize and can
     /// disconnect on). Any `addrv2` the peer volunteers is still accepted.
-    /// Collects replies until `max_addrs` is reached, the socket goes idle for
-    /// `idle_timeout`, or the overall `deadline` elapses — whichever comes
-    /// first. A peer is free to never answer, so the timeouts bound this call.
+    /// Collects replies until `max_addrs` is reached or the peer has been quiet
+    /// for `REPLY_IDLE_TIMEOUT` after its reply. A peer is free to never answer,
+    /// so `deadline` bounds this call.
     pub fn get_addresses(
         &mut self,
         max_addrs: usize,
-        idle_timeout: Duration,
         deadline: Duration,
     ) -> Result<Vec<DiscoveredAddr>, P2PError> {
-        self.set_read_timeout(Some(idle_timeout))?;
+        /// A long reply is split into messages of 1000 addresses.
+        const REPLY_IDLE_TIMEOUT: Duration = Duration::from_secs(3);
+
         self.send(message::NetworkMessage::GetAddr)?;
 
         let mut out: Vec<DiscoveredAddr> = Vec::new();
-        let start = Instant::now();
+        let mut end = Instant::now() + deadline;
 
-        while out.len() < max_addrs && start.elapsed() < deadline {
+        while out.len() < max_addrs {
+            let remaining = end.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                break;
+            }
+            self.set_read_timeout(Some(remaining))?;
+            let before = out.len();
+
             match self.recv() {
                 Ok(message::NetworkMessage::Addr(addrs)) => {
                     for (time, addr) in addrs {
@@ -159,6 +169,11 @@ impl P2PClient {
                 }
                 Err(e) => return Err(e),
             }
+
+            // A single address is the peer announcing itself, not the reply.
+            if out.len() > before + 1 {
+                end = end.min(Instant::now() + REPLY_IDLE_TIMEOUT);
+            }
         }
 
         Ok(out)
@@ -200,16 +215,17 @@ impl P2PClient {
         start_height: u64,
         start_hash: BlockHash,
         end_height: u64,
-        sender: &SyncSender<(i64, block::Block)>,
+        sender: &SyncSender<(i64, BlockHash, block::Block)>,
         batch_size: usize,
     ) -> Result<(), P2PError> {
         let hashes = self.sync_headers_from(start_height, start_hash, end_height)?;
 
-        // Build a hash -> height lookup for this range
-        let hash_to_height: HashMap<BlockHash, i64> = hashes
+        // Blocks are recognized by their parent: NeoScrypt is too slow to hash
+        // every block of the chain just to look it up.
+        let index_by_parent: HashMap<BlockHash, usize> = hashes
             .iter()
             .enumerate()
-            .map(|(i, h)| (*h, start_height as i64 + i as i64))
+            .map(|(i, h)| (*h, i + 1))
             .collect();
 
         for chunk in hashes.chunks(batch_size) {
@@ -222,18 +238,21 @@ impl P2PClient {
             debug!("Sent getdata for {} blocks", chunk.len());
 
             // Collect all blocks in the batch before sending to channel
-            let mut batch: Vec<(i64, block::Block)> = Vec::with_capacity(chunk.len());
+            let mut batch: Vec<(i64, BlockHash, block::Block)> = Vec::with_capacity(chunk.len());
 
             while batch.len() < chunk.len() {
                 match self.recv()? {
                     message::NetworkMessage::Block(blk) => {
-                        let hash = blk.block_hash();
-                        let height = hash_to_height
-                            .get(&hash)
-                            .copied()
-                            .unwrap_or(start_height as i64);
+                        let index = match index_by_parent.get(&blk.header.prev_blockhash) {
+                            Some(&index) => index,
+                            // Only the first block's parent is outside the range.
+                            None if gobyte::block_hash(&blk.header) == start_hash => 0,
+                            None => continue,
+                        };
+                        // A block mined after the headers were synced.
+                        let Some(&hash) = hashes.get(index) else { continue };
 
-                        batch.push((height, blk));
+                        batch.push((start_height as i64 + index as i64, hash, blk));
                     }
                     message::NetworkMessage::NotFound(inv) => {
                         for item in inv {
@@ -247,7 +266,7 @@ impl P2PClient {
             }
 
             // Sort by height so DB inserts are always in order
-            batch.sort_by_key(|(h, _)| *h);
+            batch.sort_by_key(|(h, _, _)| *h);
 
             for item in batch {
                 if sender.send(item).is_err() {
@@ -305,9 +324,10 @@ impl P2PClient {
                             start_height as usize + hashes.len() + headers.len() - 1
                         );
 
-                        for header in &headers {
-                            hashes.push(header.block_hash());
+                        if headers[0].prev_blockhash != locator_hash {
+                            return Err(P2PError::HeightNotFound(start_height + hashes.len() as u64));
                         }
+                        gobyte::push_header_hashes(&headers, &mut hashes);
                         break;
                     }
                     _ => {}
@@ -329,7 +349,7 @@ impl P2PClient {
 
     fn send(&mut self, payload: message::NetworkMessage) -> Result<(), P2PError> {
         let msg = message::RawNetworkMessage {
-            magic: self.network.magic(),
+            magic: gobyte::message_magic(self.network),
             payload,
         };
         self.stream
@@ -413,11 +433,11 @@ impl P2PClient {
         let addr_recv = address::Address::new(&self.address, constants::ServiceFlags::NONE);
         let addr_from = address::Address::new(&my_address, constants::ServiceFlags::NONE);
         let nonce: u64 = rand::rng().random();
-        let user_agent = String::from("/dashscan:0.1/");
+        let user_agent = String::from("/gobytescan:0.1/");
         let start_height: i32 = 0;
         let mn_auth_challenge: [u8; 32] = rand::random();
 
-        message::NetworkMessage::Version(message_network::VersionMessage::new(
+        let mut version = message_network::VersionMessage::new(
             services,
             timestamp as i64,
             addr_recv,
@@ -427,7 +447,11 @@ impl P2PClient {
             start_height,
             false,
             mn_auth_challenge,
-        ))
+        );
+        // rust-dashcore defaults to a newer Dash protocol version; GoByte
+        // Core 0.16.2.x speaks 70211 (proto 70219 in newer source builds).
+        version.version = gobyte::PROTOCOL_VERSION;
+        message::NetworkMessage::Version(version)
     }
 }
 

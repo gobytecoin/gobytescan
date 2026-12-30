@@ -56,7 +56,7 @@ const columns: ColumnDef<ApiBlock>[] = [
   },
   {
     accessorKey: "fees",
-    header: "Fees (DASH)",
+    header: "Fees (GBX)",
     cell: ({ row }) => (
       <FormattedAmount emphasized value={metricDuffs(row.original.fees)} />
     ),
